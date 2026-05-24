@@ -1,0 +1,358 @@
+'use client'
+
+import { useState, useEffect, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
+import { Upload, Download, Save, Plus } from 'lucide-react'
+import { useEditorStore } from '@/stores/editor-store'
+import { SkinViewer3D } from '@/components/editor/skin-viewer-3d'
+import { PixelCanvas2D } from '@/components/editor/pixel-canvas-2d'
+import { BodyPartSelector } from '@/components/editor/body-part-selector'
+import { LayerToggle } from '@/components/editor/layer-toggle'
+import { CombinedToolbar } from '@/components/editor/combined-toolbar'
+import { ColorPickerModal } from '@/components/editor/color-picker-modal'
+import { SaveModal } from '@/components/editor/save-modal'
+import { BottomNav } from '@/components/layout/bottom-nav'
+import { 
+  loadSkinFromUrl, 
+  loadSkinFromFile, 
+  createBlankSkin, 
+  imageDataToDataUrl,
+  downloadSkin,
+  cloneImageData
+} from '@/lib/skin-utils'
+import { extractPalette } from '@/lib/brush-algorithms'
+import type { HistoryState } from '@/types/skin'
+
+export default function EditorPage() {
+  const router = useRouter()
+  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d')
+  const [isLoading, setIsLoading] = useState(true)
+  const [showSaveModal, setShowSaveModal] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [shadingMode, setShadingMode] = useState<'darken' | 'lighten'>('darken')
+  
+  const {
+    skinImageData,
+    skinFormat,
+    skinUrl,
+    selectedPart,
+    selectedFace,
+    selectedLayer,
+    currentTool,
+    brushSize,
+    currentColor,
+    palette,
+    undoStack,
+    redoStack,
+    setSkinImageData,
+    setSkinFormat,
+    setSkinUrl,
+    setSelectedPart,
+    setSelectedFace,
+    setSelectedLayer,
+    setCurrentTool,
+    setCurrentColor,
+    setPalette,
+    pushHistory,
+    undo,
+    redo,
+  } = useEditorStore()
+
+  // Load skin on mount
+  useEffect(() => {
+    const initSkin = async () => {
+      setIsLoading(true)
+      
+      try {
+        const storedUrl = sessionStorage.getItem('editSkinUrl')
+        
+        if (storedUrl) {
+          sessionStorage.removeItem('editSkinUrl')
+          const imageData = await loadSkinFromUrl(storedUrl)
+          const format = imageData.width >= 128 ? '128x128' : '64x64'
+          
+          setSkinImageData(imageData)
+          setSkinFormat(format)
+          setSkinUrl(imageDataToDataUrl(imageData))
+          
+          const extractedPalette = extractPalette(imageData, 20)
+          if (extractedPalette.length > 0) {
+            setPalette(extractedPalette)
+            setCurrentColor(extractedPalette[0])
+          }
+        } else {
+          const blankSkin = createBlankSkin('64x64')
+          setSkinImageData(blankSkin)
+          setSkinFormat('64x64')
+        }
+      } catch (error) {
+        console.error('Failed to load skin:', error)
+        const blankSkin = createBlankSkin('64x64')
+        setSkinImageData(blankSkin)
+        setSkinFormat('64x64')
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    initSkin()
+  }, [setSkinImageData, setSkinFormat, setSkinUrl, setPalette, setCurrentColor])
+
+  const handlePixelChange = useCallback((newImageData: ImageData) => {
+    if (skinImageData) {
+      const historyState: HistoryState = {
+        imageData: cloneImageData(skinImageData),
+        layer: selectedLayer,
+        timestamp: Date.now(),
+      }
+      pushHistory(historyState)
+    }
+    
+    setSkinImageData(newImageData)
+    setSkinUrl(imageDataToDataUrl(newImageData))
+  }, [skinImageData, selectedLayer, pushHistory, setSkinImageData, setSkinUrl])
+
+  const handleUndo = useCallback(() => {
+    const prevState = undo()
+    if (prevState) {
+      setSkinImageData(prevState.imageData)
+      setSkinUrl(imageDataToDataUrl(prevState.imageData))
+    }
+  }, [undo, setSkinImageData, setSkinUrl])
+
+  const handleRedo = useCallback(() => {
+    const nextState = redo()
+    if (nextState) {
+      setSkinImageData(nextState.imageData)
+      setSkinUrl(imageDataToDataUrl(nextState.imageData))
+    }
+  }, [redo, setSkinImageData, setSkinUrl])
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    try {
+      setIsLoading(true)
+      const imageData = await loadSkinFromFile(file)
+      const format = imageData.width >= 128 ? '128x128' : '64x64'
+      
+      setSkinImageData(imageData)
+      setSkinFormat(format)
+      setSkinUrl(imageDataToDataUrl(imageData))
+      
+      const extractedPalette = extractPalette(imageData, 20)
+      if (extractedPalette.length > 0) {
+        setPalette(extractedPalette)
+      }
+    } catch (error) {
+      console.error('Failed to load file:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleDownload = () => {
+    if (skinImageData) {
+      downloadSkin(skinImageData, `ainecraft-skin-${Date.now()}.png`)
+    }
+  }
+
+  const handleSave = async (name: string, isPublic: boolean) => {
+    setIsSaving(true)
+    
+    // Simulate saving to profile (in real app, this would be an API call)
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    
+    // Store in localStorage for now (mock)
+    const savedSkins = JSON.parse(localStorage.getItem('savedSkins') || '[]')
+    savedSkins.push({
+      id: `skin-${Date.now()}`,
+      name,
+      textureData: skinUrl,
+      published: isPublic,
+      createdAt: new Date().toISOString(),
+    })
+    localStorage.setItem('savedSkins', JSON.stringify(savedSkins))
+    
+    setIsSaving(false)
+    setShowSaveModal(false)
+    
+    // Navigate to profile if published
+    if (isPublic) {
+      router.push('/profile')
+    }
+  }
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!e.ctrlKey && !e.metaKey) {
+        switch (e.key.toLowerCase()) {
+          case 'p': setCurrentTool('pen'); break
+          case 'e': setCurrentTool('eraser'); break
+          case 'i': setCurrentTool('eyedropper'); break
+          case 'g': setCurrentTool('bucket'); break
+          case 's': setCurrentTool('shading'); break
+        }
+      }
+      
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+        if (e.shiftKey) {
+          handleRedo()
+        } else {
+          handleUndo()
+        }
+        e.preventDefault()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [setCurrentTool, handleUndo, handleRedo])
+
+  return (
+    <div className="flex h-[100dvh] flex-col bg-background pb-16">
+      {/* Header - compact */}
+      <header className="shrink-0 border-b border-border bg-obsidian-surface/95 backdrop-blur-lg">
+        <div className="flex h-11 items-center justify-between px-3">
+          <h1 className="text-xs font-bold uppercase tracking-widest">
+            <span className="text-neon">Skin</span>
+            <span className="text-foreground"> Editor</span>
+          </h1>
+          
+          <div className="flex items-center gap-0.5">
+            <button
+              onClick={() => setShowSaveModal(true)}
+              disabled={!skinImageData}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-neon transition-colors hover:bg-obsidian-elevated disabled:opacity-50"
+              title="Save to profile"
+            >
+              <Save className="h-4 w-4" />
+            </button>
+            <label className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground">
+              <Upload className="h-4 w-4" />
+              <input
+                type="file"
+                accept="image/png,image/jpeg"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+            </label>
+            <button
+              onClick={handleDownload}
+              disabled={!skinImageData}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Loading State */}
+      {isLoading && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/90">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-neon border-t-transparent" />
+        </div>
+      )}
+
+      {/* Main Editor - flex grow to fill space */}
+      <main className="flex min-h-0 flex-1 flex-col">
+        {/* Body Part Selector - compact */}
+        <section className="shrink-0 border-b border-border bg-obsidian-surface px-3 py-1.5">
+          <BodyPartSelector
+            selectedPart={selectedPart}
+            selectedFace={selectedFace}
+            onPartChange={setSelectedPart}
+            onFaceChange={setSelectedFace}
+          />
+        </section>
+
+        {/* 3D/2D View - flex-1 to take all available space */}
+        <section className="relative min-h-0 flex-1 cyber-grid">
+          <div className="flex h-full w-full items-center justify-center p-2">
+            {viewMode === '3d' ? (
+              <div className="relative flex h-full w-full max-w-sm items-center justify-center">
+                <SkinViewer3D
+                  skinUrl={skinUrl}
+                  width={Math.min(320, typeof window !== 'undefined' ? window.innerWidth - 32 : 320)}
+                  height={Math.min(360, typeof window !== 'undefined' ? window.innerHeight - 340 : 360)}
+                  animation="idle"
+                  autoRotate={false}
+                  selectedPart={selectedPart}
+                  selectedFace={selectedFace}
+                  showControls={true}
+                />
+                <button
+                  onClick={() => setViewMode('2d')}
+                  className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg bg-obsidian-elevated/90 px-2 py-1.5 text-[10px] font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-obsidian-card"
+                >
+                  Edit 2D
+                </button>
+              </div>
+            ) : (
+              <div className="relative flex h-full w-full max-w-sm items-center justify-center">
+                <PixelCanvas2D
+                  imageData={skinImageData}
+                  format={skinFormat}
+                  selectedPart={selectedPart}
+                  selectedFace={selectedFace}
+                  selectedLayer={selectedLayer}
+                  currentTool={currentTool}
+                  currentColor={currentColor}
+                  brushSize={brushSize}
+                  shadingMode={shadingMode}
+                  onPixelChange={handlePixelChange}
+                  onColorPick={setCurrentColor}
+                  className="max-h-full max-w-full rounded-xl"
+                />
+                <button
+                  onClick={() => setViewMode('3d')}
+                  className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg bg-obsidian-elevated/90 px-2 py-1.5 text-[10px] font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-obsidian-card"
+                >
+                  View 3D
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Layer Toggle - compact */}
+        <section className="shrink-0 border-t border-border bg-obsidian-surface px-3 py-1.5">
+          <LayerToggle
+            selectedLayer={selectedLayer}
+            onLayerChange={setSelectedLayer}
+          />
+        </section>
+
+        {/* Combined Toolbar (Tools + Colors) */}
+        <section className="shrink-0 border-t border-border bg-obsidian-surface px-3 py-1.5">
+          <CombinedToolbar
+            currentTool={currentTool}
+            onToolChange={setCurrentTool}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            canUndo={undoStack.length > 0}
+            canRedo={redoStack.length > 0}
+            palette={palette}
+            currentColor={currentColor}
+            onColorChange={setCurrentColor}
+            shadingMode={shadingMode}
+            onShadingModeChange={setShadingMode}
+          />
+        </section>
+      </main>
+
+      {/* Bottom Navigation */}
+      <BottomNav />
+
+      {/* Save Modal */}
+      <SaveModal
+        isOpen={showSaveModal}
+        onClose={() => setShowSaveModal(false)}
+        onSave={handleSave}
+        isSaving={isSaving}
+      />
+    </div>
+  )
+}

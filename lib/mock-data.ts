@@ -1,0 +1,164 @@
+import type { SkinData, UserProfile } from '@/types/skin'
+
+// Sample skin URLs (using placeholder minecraft skin images)
+// In production, these would be real uploaded skins
+const SAMPLE_SKIN_BASE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TpSIVBzuIOGSoThZERRy1CkWoEGqFVh1MLv2CJg1Jiouj4Fpw8GOx6uDirKuDqyAIfoA4OTopukiJ/0sKLWI8OO7Hu3uPu3eAUC8zzeoYBzTdNlOJuJjJropdrwhiAP0YQUhmljEnSUl4jq97+Ph6F+NZ3uf+HD1q1mKATySeZYZpE28QT2/aBud94ggryCrxOfGYSRckfuS64vEb54LLAs+MmOnUPHGEWCy0sdLGrGhqxFPEUVXTKV/IeKxy3uKslauseU/+wnBOX1nmOs0hJLCIJUgQoaCKEsqwEaVVJ8VCivbjHv5hx58kl0yuMhg5FlCFBsn1g/3B726t/OSElxSKA50vjvMxCnTtAo2a43wfO07jBAg+A1d6y1+pAzOfpNdaWvQI6NsGLq5bmrwHXO4AA0+GZEquFKTJ5fPA+xl9UxbovwW61ry5Nc9x+gCkaVbJG+DgEBgtUPaax7s7W3v790yj/w+GqnKrA7YtmwAAAAlwSFlzAAAuIwAALiMBeKU/dgAAAAd0SU1FB+gMFQkvNE5E8fUAAAAZdEVYdENvbW1lbnQAQ3JlYXRlZCB3aXRoIEdJTVBXgQ4XAAAA1ElEQVR42u3VsQ3CQBAF0TMiICNDCdiGE7ALt0FLtEFLuIO7oCUIEJFB7P8JkJDlxJG8V8xq9GfWSgAAAAAAAAAAAAAAAAAAAAD+k/RcY+1EL+9ijJgx0Vt7bUQ7kD4lOdYqD8PQHo9HeHh8EgAAAAAAAIBb2u32ybIsS+/7vpXLsi3Pstxu/rY8y6IB9bqu2+MqhPCBwHdVAHIHwuVyORwOh+cEAAAAAAAAYHE2FxcXCwsLCwAAAAAAAP4CAAAAAAAAAAAAAADwlw4LCwsAAADgNwH4VPsHthNdmwAAAABJRU5ErkJggg=='
+
+export const mockSkins: SkinData[] = [
+  {
+    id: 'skin-1',
+    name: 'Neon Reaper',
+    description: 'A glowing cyber reaper with neon green highlights',
+    imageUrl: SAMPLE_SKIN_BASE,
+    format: '128x128',
+    createdAt: new Date('2024-03-15'),
+    updatedAt: new Date('2024-03-15'),
+    authorId: 'user-1',
+    authorName: 'AETHER_BLADE',
+    authorAvatar: '/avatars/aether.jpg',
+    likes: 1243,
+    downloads: 12400,
+    isPublished: true,
+    tags: ['cyber', 'neon', 'reaper'],
+  },
+  {
+    id: 'skin-2',
+    name: 'Void Walker',
+    description: 'Mysterious figure cloaked in shadow and purple energy',
+    imageUrl: SAMPLE_SKIN_BASE,
+    format: '128x128',
+    createdAt: new Date('2024-03-10'),
+    updatedAt: new Date('2024-03-12'),
+    authorId: 'user-1',
+    authorName: 'AETHER_BLADE',
+    likes: 892,
+    downloads: 8900,
+    isPublished: true,
+    tags: ['void', 'magic', 'dark'],
+  },
+  {
+    id: 'skin-3',
+    name: 'Cyber Knight',
+    description: 'Futuristic knight with holographic armor',
+    imageUrl: SAMPLE_SKIN_BASE,
+    format: '128x128',
+    createdAt: new Date('2024-03-08'),
+    updatedAt: new Date('2024-03-08'),
+    authorId: 'user-1',
+    authorName: 'AETHER_BLADE',
+    likes: 1567,
+    downloads: 15100,
+    isPublished: true,
+    tags: ['cyber', 'knight', 'armor'],
+  },
+  {
+    id: 'skin-4',
+    name: 'Prism Mage',
+    description: 'Elemental mage with prismatic robes',
+    imageUrl: SAMPLE_SKIN_BASE,
+    format: '64x64',
+    createdAt: new Date('2024-03-05'),
+    updatedAt: new Date('2024-03-05'),
+    authorId: 'user-2',
+    authorName: 'PixelMaster',
+    likes: 445,
+    downloads: 6200,
+    isPublished: true,
+    tags: ['magic', 'colorful', 'mage'],
+  },
+  {
+    id: 'skin-5',
+    name: 'Shadow Ninja',
+    description: 'Stealthy assassin clad in midnight black',
+    imageUrl: SAMPLE_SKIN_BASE,
+    format: '128x128',
+    createdAt: new Date('2024-03-01'),
+    updatedAt: new Date('2024-03-01'),
+    authorId: 'user-3',
+    authorName: 'ShadowCraft',
+    likes: 2100,
+    downloads: 18500,
+    isPublished: true,
+    tags: ['ninja', 'stealth', 'dark'],
+  },
+  {
+    id: 'skin-6',
+    name: 'Dragon Lord',
+    description: 'Mighty warrior with dragon-scale armor',
+    imageUrl: SAMPLE_SKIN_BASE,
+    format: '128x128',
+    createdAt: new Date('2024-02-28'),
+    updatedAt: new Date('2024-02-28'),
+    authorId: 'user-4',
+    authorName: 'DragonForge',
+    likes: 3200,
+    downloads: 25000,
+    isPublished: true,
+    tags: ['dragon', 'warrior', 'epic'],
+  },
+]
+
+export const mockUsers: UserProfile[] = [
+  {
+    id: 'user-1',
+    username: 'AETHER_BLADE',
+    displayName: 'Aether Blade',
+    bio: 'Professional skin architect & digital obsidian artist. Pushing the boundaries of block-based aesthetics since 2014.',
+    avatarUrl: '/avatars/aether.jpg',
+    skinsCreated: 124,
+    totalDownloads: 85200,
+    followers: 12400,
+    createdAt: new Date('2014-06-15'),
+  },
+  {
+    id: 'user-2',
+    username: 'PixelMaster',
+    displayName: 'Pixel Master',
+    bio: 'Crafting pixel-perfect skins one block at a time.',
+    skinsCreated: 67,
+    totalDownloads: 42000,
+    followers: 5600,
+    createdAt: new Date('2018-03-22'),
+  },
+  {
+    id: 'user-3',
+    username: 'ShadowCraft',
+    displayName: 'Shadow Craft',
+    bio: 'Master of dark and mysterious skin designs.',
+    skinsCreated: 89,
+    totalDownloads: 67500,
+    followers: 8900,
+    createdAt: new Date('2016-11-08'),
+  },
+]
+
+export function getMockSkins(limit?: number): SkinData[] {
+  const skins = [...mockSkins].sort((a, b) => b.downloads - a.downloads)
+  return limit ? skins.slice(0, limit) : skins
+}
+
+export function getMockSkinById(id: string): SkinData | undefined {
+  return mockSkins.find(skin => skin.id === id)
+}
+
+export function getMockUserById(id: string): UserProfile | undefined {
+  return mockUsers.find(user => user.id === id)
+}
+
+export function getMockUserByUsername(username: string): UserProfile | undefined {
+  return mockUsers.find(user => user.username.toLowerCase() === username.toLowerCase())
+}
+
+export function getMockSkinsByAuthor(authorId: string): SkinData[] {
+  return mockSkins.filter(skin => skin.authorId === authorId)
+}
+
+export function formatNumber(num: number): string {
+  if (num >= 1000000) {
+    return (num / 1000000).toFixed(1) + 'M'
+  }
+  if (num >= 1000) {
+    return (num / 1000).toFixed(1) + 'K'
+  }
+  return num.toString()
+}

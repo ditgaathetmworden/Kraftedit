@@ -200,11 +200,13 @@ export function getSimilarBodyParts(part: BodyPart): BodyPart[] {
 }
 
 /**
- * Copy pixels from one body part to selected target parts and faces
+ * Copy pixels from one specific face of a body part to multiple target parts and faces
+ * This allows copying e.g., the right side of left_arm to the front, back, left sides of right_arm
  */
 export function copyBodyPartToTargets(
   imageData: ImageData,
   sourcePart: BodyPart,
+  sourceFace: BodyFace,
   targetParts: BodyPart[],
   targetFaces: BodyFace[],
   format: SkinFormat
@@ -212,19 +214,22 @@ export function copyBodyPartToTargets(
   const newImageData = cloneImageData(imageData)
   const uvMap = getUVMap(format)
   const sourceRegions = uvMap[sourcePart]
+  const srcRegion = sourceRegions[sourceFace]
   
-  // Copy to each target part
+  // Copy from the source face to each target part and face
   for (const targetPart of targetParts) {
     const targetRegions = uvMap[targetPart]
     
-    // Copy only selected faces
-    for (const face of targetFaces) {
-      const srcRegion = sourceRegions[face]
-      const dstRegion = targetRegions[face]
+    // Copy to each selected target face
+    for (const targetFace of targetFaces) {
+      const dstRegion = targetRegions[targetFace]
       
-      // Copy pixel by pixel
-      for (let y = 0; y < srcRegion.height; y++) {
-        for (let x = 0; x < srcRegion.width; x++) {
+      // Copy pixel by pixel from source face to all target faces
+      const copyHeight = Math.min(srcRegion.height, dstRegion.height)
+      const copyWidth = Math.min(srcRegion.width, dstRegion.width)
+      
+      for (let y = 0; y < copyHeight; y++) {
+        for (let x = 0; x < copyWidth; x++) {
           const srcX = srcRegion.x + x
           const srcY = srcRegion.y + y
           const dstX = dstRegion.x + x

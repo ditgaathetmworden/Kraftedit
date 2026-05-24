@@ -200,32 +200,25 @@ export function getSimilarBodyParts(part: BodyPart): BodyPart[] {
 }
 
 /**
- * Copy pixels from one body part to similar body parts
+ * Copy pixels from one body part to selected target parts and faces
  */
-export function copyBodyPartToSimilar(
+export function copyBodyPartToTargets(
   imageData: ImageData,
   sourcePart: BodyPart,
-  format: SkinFormat,
-  layer: SkinLayer
+  targetParts: BodyPart[],
+  targetFaces: BodyFace[],
+  format: SkinFormat
 ): ImageData {
   const newImageData = cloneImageData(imageData)
   const uvMap = getUVMap(format)
-  const similarParts = getSimilarBodyParts(sourcePart)
-  
-  // If no similar parts to copy to, return unchanged
-  if (similarParts.length <= 1) return newImageData
-  
-  const targetParts = similarParts.filter(p => p !== sourcePart)
   const sourceRegions = uvMap[sourcePart]
   
-  // For outer layer, we need to use different UV regions (offset by certain amounts)
-  // For simplicity, we'll just copy all faces of the body part
-  
+  // Copy to each target part
   for (const targetPart of targetParts) {
     const targetRegions = uvMap[targetPart]
     
-    // Copy each face
-    for (const face of ['front', 'back', 'left', 'right', 'top', 'bottom'] as const) {
+    // Copy only selected faces
+    for (const face of targetFaces) {
       const srcRegion = sourceRegions[face]
       const dstRegion = targetRegions[face]
       
@@ -250,4 +243,24 @@ export function copyBodyPartToSimilar(
   }
   
   return newImageData
+}
+
+/**
+ * Copy pixels from one body part to similar body parts (auto-select all)
+ */
+export function copyBodyPartToSimilar(
+  imageData: ImageData,
+  sourcePart: BodyPart,
+  format: SkinFormat,
+  layer: SkinLayer
+): ImageData {
+  const similarParts = getSimilarBodyParts(sourcePart)
+  
+  // If no similar parts to copy to, return unchanged
+  if (similarParts.length <= 1) return imageData
+  
+  const targetParts = similarParts.filter(p => p !== sourcePart)
+  const allFaces: BodyFace[] = ['front', 'back', 'left', 'right', 'top', 'bottom']
+  
+  return copyBodyPartToTargets(imageData, sourcePart, targetParts, allFaces, format)
 }

@@ -20,10 +20,12 @@ import {
   downloadSkin,
   cloneImageData,
   copyBodyPartToSimilar,
-  getSimilarBodyParts
+  getSimilarBodyParts,
+  copyBodyPartToTargets
 } from '@/lib/skin-utils'
 import { extractPalette } from '@/lib/brush-algorithms'
-import type { HistoryState } from '@/types/skin'
+import type { HistoryState, BodyFace } from '@/types/skin'
+import { BODY_FACES } from '@/types/skin'
 
 export default function EditorPage() {
   const router = useRouter()
@@ -33,6 +35,8 @@ export default function EditorPage() {
   const [showColorPicker, setShowColorPicker] = useState(false)
   const [showNewSkinConfirm, setShowNewSkinConfirm] = useState(false)
   const [showCopyModal, setShowCopyModal] = useState(false)
+  const [copySelectedFaces, setCopySelectedFaces] = useState<Set<BodyFace>>(new Set(['front', 'back', 'left', 'right']))
+  const [copyTargetParts, setCopyTargetParts] = useState<Set<string>>(new Set())
   const [isSaving, setIsSaving] = useState(false)
   const [shadingMode, setShadingMode] = useState<'darken' | 'lighten'>('darken')
   
@@ -173,19 +177,41 @@ export default function EditorPage() {
   }
 
   const handleCopyPart = useCallback(() => {
-    // Check if the current body part can be copied (arms/legs only)
+    // Reset selections and show modal
     const similarParts = getSimilarBodyParts(selectedPart)
-    if (similarParts.length <= 1) {
-      // Show modal explaining that this part cannot be copied
-      setShowCopyModal(true)
-      return
-    }
-    // Show confirmation modal
+    
+    // Initialize target parts (all similar parts except current)
+    const initialTargets = new Set(similarParts.filter(p => p !== selectedPart))
+    setCopyTargetParts(initialTargets)
+    
+    // Initialize faces to copy (all by default)
+    setCopySelectedFaces(new Set(['front', 'back', 'left', 'right', 'top', 'bottom']))
+    
     setShowCopyModal(true)
   }, [selectedPart])
 
+  const handleToggleCopyFace = (face: BodyFace) => {
+    const newFaces = new Set(copySelectedFaces)
+    if (newFaces.has(face)) {
+      newFaces.delete(face)
+    } else {
+      newFaces.add(face)
+    }
+    setCopySelectedFaces(newFaces)
+  }
+
+  const handleToggleCopyPart = (part: string) => {
+    const newParts = new Set(copyTargetParts)
+    if (newParts.has(part)) {
+      newParts.delete(part)
+    } else {
+      newParts.add(part)
+    }
+    setCopyTargetParts(newParts)
+  }
+
   const confirmCopyPart = useCallback(() => {
-    if (!skinImageData) return
+    if (!skinImageData || copySelectedFaces.size === 0 || copyTargetParts.size === 0) return
     
     // Save to history first
     const historyState: HistoryState = {
@@ -195,12 +221,18 @@ export default function EditorPage() {
     }
     pushHistory(historyState)
     
-    // Perform the copy
-    const newImageData = copyBodyPartToSimilar(skinImageData, selectedPart, skinFormat, selectedLayer)
+    // Perform the copy with selected targets and faces
+    const newImageData = copyBodyPartToTargets(
+      skinImageData,
+      selectedPart,
+      Array.from(copyTargetParts) as any[],
+      Array.from(copySelectedFaces),
+      skinFormat
+    )
     setSkinImageData(newImageData)
     setSkinUrl(imageDataToDataUrl(newImageData))
     setShowCopyModal(false)
-  }, [skinImageData, selectedPart, skinFormat, selectedLayer, pushHistory, setSkinImageData, setSkinUrl])
+  }, [skinImageData, selectedPart, skinFormat, selectedLayer, copySelectedFaces, copyTargetParts, pushHistory, setSkinImageData, setSkinUrl])
 
   const handleSave = async (name: string, isPublic: boolean) => {
     setIsSaving(true)
@@ -453,15 +485,50 @@ export default function EditorPage() {
       {/* Copy Body Part Modal */}
       {showCopyModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-obsidian-surface p-6">
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-obsidian-surface p-6 max-h-[80vh] overflow-y-auto">
             {getSimilarBodyParts(selectedPart).length > 1 ? (
               <>
-                <h2 className="mb-2 text-lg font-bold text-foreground">Copy Body Part</h2>
-                <p className="mb-6 text-sm text-muted-foreground">
-                  Copy the <span className="font-semibold text-neon">{selectedPart.replace('_', ' ')}</span> to all similar body parts?
-                  {selectedPart.includes('arm') && ' This will copy to both arms.'}
-                  {selectedPart.includes('leg') && ' This will copy to both legs.'}
-                </p>
+                <h2 className="mb-2 text-lg font-bold text-foreground">Copy {selectedPart.replace('_', ' ')}</h2>
+                <p className="mb-4 text-xs text-muted-foreground">Select which sides and parts to copy to:</p>
+                
+                {/* Faces Selection */}
+                <div className="mb-6">
+                  <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Sides to copy</h3>
+                  <div className="space-y-2">
+                    {BODY_FACES.map((face) => (
+                      <label key={face} className="flex items-center gap-2 cursor-pointer hover:bg-obsidian-elevated p-2 rounded-lg transition-colors">
+                        <input
+                          type="checkbox"
+                          checked={copySelectedFaces.has(face)}
+                          onChange={() => handleToggleCopyFace(face)}
+                          className="h-4 w-4 rounded border-border bg-obsidian-card accent-neon"
+                        />
+                        <span className="text-sm text-foreground capitalize">{face}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Parts Selection */}
+                <div className="mb-6">
+                  <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Copy to</h3>
+                  <div className="space-y-2">
+                    {getSimilarBodyParts(selectedPart)
+                      .filter(p => p !== selectedPart)
+                      .map((part) => (
+                        <label key={part} className="flex items-center gap-2 cursor-pointer hover:bg-obsidian-elevated p-2 rounded-lg transition-colors">
+                          <input
+                            type="checkbox"
+                            checked={copyTargetParts.has(part)}
+                            onChange={() => handleToggleCopyPart(part)}
+                            className="h-4 w-4 rounded border-border bg-obsidian-card accent-neon"
+                          />
+                          <span className="text-sm text-foreground capitalize">{part.replace('_', ' ')}</span>
+                        </label>
+                      ))}
+                  </div>
+                </div>
+
                 <div className="flex gap-3">
                   <button
                     onClick={() => setShowCopyModal(false)}
@@ -471,7 +538,8 @@ export default function EditorPage() {
                   </button>
                   <button
                     onClick={confirmCopyPart}
-                    className="flex-1 rounded-xl bg-neon py-3 text-sm font-bold text-obsidian transition-colors hover:bg-neon/90"
+                    disabled={copySelectedFaces.size === 0 || copyTargetParts.size === 0}
+                    className="flex-1 rounded-xl bg-neon py-3 text-sm font-bold text-obsidian transition-colors hover:bg-neon/90 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Copy
                   </button>
@@ -481,15 +549,46 @@ export default function EditorPage() {
               <>
                 <h2 className="mb-2 text-lg font-bold text-foreground">Cannot Copy</h2>
                 <p className="mb-6 text-sm text-muted-foreground">
-                  The <span className="font-semibold text-neon">{selectedPart.replace('_', ' ')}</span> cannot be copied because it has no similar body parts. 
-                  Only arms and legs can be copied to their matching counterpart.
+                  The <span className="font-semibold text-neon">{selectedPart.replace('_', ' ')}</span> can be copied to any of its sides. Select which sides you want to copy:
                 </p>
-                <button
-                  onClick={() => setShowCopyModal(false)}
-                  className="w-full rounded-xl bg-neon py-3 text-sm font-bold text-obsidian transition-colors hover:bg-neon/90"
-                >
-                  OK
-                </button>
+
+                {/* Faces Selection for non-copyable parts */}
+                <div className="mb-6">
+                  <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Sides to copy</h3>
+                  <div className="space-y-2">
+                    {BODY_FACES.map((face) => (
+                      <label key={face} className="flex items-center gap-2 cursor-pointer hover:bg-obsidian-elevated p-2 rounded-lg transition-colors">
+                        <input
+                          type="checkbox"
+                          checked={copySelectedFaces.has(face)}
+                          onChange={() => handleToggleCopyFace(face)}
+                          className="h-4 w-4 rounded border-border bg-obsidian-card accent-neon"
+                        />
+                        <span className="text-sm text-foreground capitalize">{face}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setShowCopyModal(false)}
+                    className="flex-1 rounded-xl border border-border bg-obsidian-card py-3 text-sm font-medium text-foreground transition-colors hover:bg-obsidian-elevated"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (copySelectedFaces.size > 0) {
+                        confirmCopyPart()
+                      }
+                    }}
+                    disabled={copySelectedFaces.size === 0}
+                    className="flex-1 rounded-xl bg-neon py-3 text-sm font-bold text-obsidian transition-colors hover:bg-neon/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Copy
+                  </button>
+                </div>
               </>
             )}
           </div>

@@ -184,6 +184,23 @@ function FacePreview2D({
   )
 }
 
+/**
+ * Camera configuration for each body part - same as editor
+ * skinview3d coordinate system:
+ * - Model center is at origin (0, 0, 0)
+ * - Y axis: up/down, model spans roughly Y=-12 (feet) to Y=+12 (head top)
+ * - X axis: left/right, +X is model's left side (viewer's right)
+ * - Z axis: front/back, +Z faces the viewer (front)
+ */
+const PART_CONFIG: Record<BodyPart, { y: number; x: number; dist: number }> = {
+  head:      { y: 10,  x: 0,  dist: 20 },
+  body:      { y: 2,   x: 0,  dist: 25 },
+  right_arm: { y: 2,   x: -6, dist: 20 },
+  left_arm:  { y: 2,   x: 6,  dist: 20 },
+  right_leg: { y: -8,  x: -2, dist: 20 },
+  left_leg:  { y: -8,  x: 2,  dist: 20 },
+}
+
 // Focused 3D Preview component that zooms into the selected body part
 function FocusedPreview3D({ 
   skinUrl,
@@ -222,35 +239,19 @@ function FocusedPreview3D({
       viewer.controls.enableZoom = false
       viewer.controls.enablePan = false
 
-      // Focus camera on the selected body part
-      switch (bodyPart) {
-        case 'head':
-          viewer.camera.position.set(0, 12, 20)
-          viewer.camera.lookAt(0, 8, 0)
-          viewer.zoom = 1.8
-          break
-        case 'body':
-          viewer.camera.position.set(0, 4, 24)
-          viewer.camera.lookAt(0, 2, 0)
-          viewer.zoom = 1.4
-          break
-        case 'left_arm':
-        case 'right_arm':
-          const armX = bodyPart === 'left_arm' ? -8 : 8
-          viewer.camera.position.set(armX, 6, 20)
-          viewer.camera.lookAt(armX * 0.4, 4, 0)
-          viewer.zoom = 1.6
-          break
-        case 'left_leg':
-        case 'right_leg':
-          const legX = bodyPart === 'left_leg' ? -4 : 4
-          viewer.camera.position.set(legX, -4, 20)
-          viewer.camera.lookAt(legX * 0.3, -6, 0)
-          viewer.zoom = 1.5
-          break
-        default:
-          viewer.zoom = 0.9
-      }
+      // Use same camera positioning as editor
+      const { y: py, x: px, dist } = PART_CONFIG[bodyPart]
+      const target = { x: px, y: py, z: 0 }
+      
+      // Position camera at calculated position (front view by default)
+      viewer.camera.position.set(px, py, dist)
+      // Look at the center of the body part
+      viewer.controls.target.set(target.x, target.y, target.z)
+      
+      // Set zoom for a good closeup view - same as editor
+      viewer.zoom = 1.5
+      
+      viewer.controls.update()
 
       viewerRef.current = viewer
     } catch (error) {
@@ -387,8 +388,8 @@ export function CopyFaceSelector({
           Copy selected sides from <span className="font-semibold text-neon">{partLabel}</span> to all sides of
         </p>
 
-        {/* 3D Preview */}
-        <div className="relative mb-5 flex justify-center rounded-2xl">
+        {/* 3D Preview with grid background */}
+        <div className="relative mb-5 flex justify-center rounded-2xl cyber-grid bg-obsidian-card overflow-hidden">
           <FocusedPreview3D 
             skinUrl={previewUrl} 
             bodyPart={sourcePart}

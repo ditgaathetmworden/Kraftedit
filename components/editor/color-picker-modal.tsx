@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { X, Check } from 'lucide-react'
+import { X, Check, Palette } from 'lucide-react'
 import type { RGBAColor } from '@/types/skin'
 import { rgbaToHex, hexToRgba } from '@/lib/brush-algorithms'
 import { cn } from '@/lib/utils'
@@ -155,19 +155,27 @@ export function ColorPickerModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center">
+    <div 
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-md sm:items-center"
+      onClick={onClose}
+    >
       <div 
-        className="w-full max-w-sm animate-in slide-in-from-bottom-4 rounded-t-2xl bg-obsidian-surface p-4 sm:rounded-2xl"
+        className="w-full max-w-sm animate-in slide-in-from-bottom-4 duration-300 rounded-t-3xl bg-obsidian-surface border border-border/50 p-5 sm:rounded-3xl sm:slide-in-from-bottom-0 sm:zoom-in-95"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">
-            Color Picker
-          </h2>
+        <div className="mb-5 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neon/10">
+              <Palette className="h-4 w-4 text-neon" />
+            </div>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">
+              Color Picker
+            </h2>
+          </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -176,7 +184,7 @@ export function ColorPickerModal({
         {/* Saturation/Lightness Picker */}
         <div
           ref={satLightRef}
-          className="relative mb-3 h-40 w-full cursor-crosshair rounded-xl"
+          className="relative mb-4 h-44 w-full cursor-crosshair rounded-2xl overflow-hidden shadow-inner"
           style={{
             background: `linear-gradient(to bottom, white, transparent, black), linear-gradient(to right, gray, hsl(${hue}, 100%, 50%))`,
           }}
@@ -194,7 +202,7 @@ export function ColorPickerModal({
           onTouchMove={handleSatLightMove}
         >
           <div
-            className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg"
+            className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-lg shadow-black/30"
             style={{
               left: `${saturation}%`,
               top: `${100 - lightness}%`,
@@ -206,7 +214,7 @@ export function ColorPickerModal({
         {/* Hue Slider */}
         <div
           ref={hueRef}
-          className="relative mb-4 h-6 w-full cursor-pointer rounded-lg"
+          className="relative mb-5 h-7 w-full cursor-pointer rounded-full overflow-hidden shadow-inner"
           style={{
             background: 'linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)',
           }}
@@ -224,7 +232,7 @@ export function ColorPickerModal({
           onTouchMove={handleHueMove}
         >
           <div
-            className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg"
+            className="pointer-events-none absolute top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-lg shadow-black/30"
             style={{
               left: `${(hue / 360) * 100}%`,
               backgroundColor: `hsl(${hue}, 100%, 50%)`,
@@ -233,27 +241,27 @@ export function ColorPickerModal({
         </div>
 
         {/* Color Preview & Hex Input */}
-        <div className="mb-4 flex items-center gap-3">
+        <div className="mb-5 flex items-center gap-3">
           <div
-            className="h-12 w-12 shrink-0 rounded-xl border-2 border-border"
+            className="h-14 w-14 shrink-0 rounded-2xl border-2 border-border shadow-inner"
             style={{ backgroundColor: rgbaToHex(localColor) }}
           />
           <input
             type="text"
             value={rgbaToHex(localColor).toUpperCase()}
             onChange={handleHexInput}
-            className="flex-1 rounded-lg bg-obsidian-card px-3 py-2 font-mono text-sm text-foreground outline-none ring-1 ring-border focus:ring-neon"
+            className="flex-1 rounded-xl bg-obsidian-card px-4 py-3 font-mono text-sm text-foreground outline-none ring-1 ring-border transition-all focus:ring-2 focus:ring-neon"
             placeholder="#FFFFFF"
           />
         </div>
 
         {/* Skin Palette - Top 10 colors from skin */}
         {skinPalette.length > 0 && (
-          <div className="mb-4">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="mb-5">
+            <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
               Skin Colors
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-10 gap-1.5">
               {skinPalette.slice(0, 10).map((color, index) => {
                 const hex = rgbaToHex(color)
                 const isSelected =
@@ -265,8 +273,8 @@ export function ColorPickerModal({
                     key={`${hex}-${index}`}
                     onClick={() => handlePaletteClick(color)}
                     className={cn(
-                      'h-8 w-8 rounded-lg transition-transform hover:scale-110',
-                      isSelected && 'ring-2 ring-neon ring-offset-2 ring-offset-obsidian-surface'
+                      'aspect-square w-full rounded-lg transition-all hover:scale-110 active:scale-95',
+                      isSelected && 'ring-2 ring-neon ring-offset-2 ring-offset-obsidian-surface scale-110'
                     )}
                     style={{ backgroundColor: hex }}
                     title={hex}
@@ -278,16 +286,16 @@ export function ColorPickerModal({
         )}
 
         {/* Action Buttons */}
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 rounded-xl bg-obsidian-card py-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground"
+            className="flex-1 rounded-xl bg-obsidian-card py-3.5 text-sm font-semibold text-muted-foreground transition-all hover:bg-obsidian-elevated hover:text-foreground active:scale-[0.98]"
           >
             Cancel
           </button>
           <button
             onClick={handleConfirm}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-neon py-3 text-sm font-semibold text-obsidian transition-colors hover:bg-neon-dim"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-neon py-3.5 text-sm font-semibold text-obsidian transition-all hover:bg-neon-dim active:scale-[0.98]"
           >
             <Check className="h-4 w-4" />
             Select

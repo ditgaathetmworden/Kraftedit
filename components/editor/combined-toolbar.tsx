@@ -121,7 +121,7 @@ export function CombinedToolbar({
       {/* Right: Single color button */}
       <button
         onClick={onColorClick}
-        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border-2 border-border transition-transform hover:scale-105 active:scale-95"
+        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-2 border-border transition-all hover:scale-105 hover:border-foreground/50 active:scale-95"
         style={{ backgroundColor: rgbaToHex(currentColor) }}
         title="Open color picker"
       />

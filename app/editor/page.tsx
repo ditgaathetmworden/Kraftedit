@@ -28,6 +28,7 @@ export default function EditorPage() {
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d')
   const [isLoading, setIsLoading] = useState(true)
   const [showSaveModal, setShowSaveModal] = useState(false)
+  const [showColorPicker, setShowColorPicker] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [shadingMode, setShadingMode] = useState<'darken' | 'lighten'>('darken')
   
@@ -158,6 +159,15 @@ export default function EditorPage() {
     }
   }
 
+  const handleNewSkin = () => {
+    const blankSkin = createBlankSkin('64x64')
+    setSkinImageData(blankSkin)
+    setSkinFormat('64x64')
+    setSkinUrl(null)
+    setPalette([])
+    setCurrentColor({ r: 74, g: 222, b: 128, a: 255 })
+  }
+
   const handleSave = async (name: string, isPublic: boolean) => {
     setIsSaving(true)
     
@@ -215,16 +225,27 @@ export default function EditorPage() {
       {/* Header - compact */}
       <header className="shrink-0 border-b border-border bg-obsidian-surface/95 backdrop-blur-lg">
         <div className="flex h-11 items-center justify-between px-3">
-          <h1 className="text-xs font-bold uppercase tracking-widest">
+          {/* Left: New skin button */}
+          <button
+            onClick={handleNewSkin}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground"
+            title="New skin"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
+          
+          {/* Center: Title */}
+          <h1 className="absolute left-1/2 -translate-x-1/2 text-xs font-bold uppercase tracking-widest">
             <span className="text-neon">Skin</span>
             <span className="text-foreground"> Editor</span>
           </h1>
           
+          {/* Right: Action buttons */}
           <div className="flex items-center gap-0.5">
             <button
               onClick={() => setShowSaveModal(true)}
               disabled={!skinImageData}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-neon transition-colors hover:bg-obsidian-elevated disabled:opacity-50"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground disabled:opacity-50"
               title="Save to profile"
             >
               <Save className="h-4 w-4" />
@@ -334,9 +355,8 @@ export default function EditorPage() {
             onRedo={handleRedo}
             canUndo={undoStack.length > 0}
             canRedo={redoStack.length > 0}
-            palette={palette}
             currentColor={currentColor}
-            onColorChange={setCurrentColor}
+            onColorClick={() => setShowColorPicker(true)}
             shadingMode={shadingMode}
             onShadingModeChange={setShadingMode}
           />
@@ -352,6 +372,15 @@ export default function EditorPage() {
         onClose={() => setShowSaveModal(false)}
         onSave={handleSave}
         isSaving={isSaving}
+      />
+
+      {/* Color Picker Modal */}
+      <ColorPickerModal
+        isOpen={showColorPicker}
+        onClose={() => setShowColorPicker(false)}
+        currentColor={currentColor}
+        onColorChange={setCurrentColor}
+        skinPalette={palette}
       />
     </div>
   )

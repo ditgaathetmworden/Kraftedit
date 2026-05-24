@@ -68,44 +68,39 @@ export function CopyFaceSelector({
           )}
         </p>
 
-        <div className="mb-6 flex gap-6">
+        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:gap-6">
           {/* 3D Viewer */}
-          <div className="flex-1">
-            <div className="relative aspect-square overflow-hidden rounded-xl border border-border bg-obsidian-elevated">
+          <div className="lg:flex-1">
+            <div className="relative h-48 overflow-hidden rounded-xl border border-border bg-obsidian-elevated lg:aspect-square lg:h-auto">
               <SkinViewer3D
                 skinUrl={skinUrl}
                 selectedPart={sourcePart}
                 autoRotate={true}
                 showControls={false}
-                width={300}
-                height={300}
+                width={250}
+                height={200}
               />
             </div>
           </div>
 
           {/* Face Selection */}
-          <div className="flex flex-1 flex-col gap-3">
+          <div className="flex flex-col gap-3 lg:flex-1">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Sides</p>
-            {(Object.keys(FACE_LABELS) as Array<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'>).map((face) => (
-              <button
-                key={face}
-                onClick={() => toggleFace(face)}
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
-                  selectedFaces.has(face)
-                    ? 'bg-neon text-obsidian'
-                    : 'border border-border bg-obsidian-card text-foreground hover:bg-obsidian-elevated'
-                }`}
-              >
-                <div
-                  className={`h-3 w-3 rounded border-2 ${
+            <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
+              {(Object.keys(FACE_LABELS) as Array<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'>).map((face) => (
+                <button
+                  key={face}
+                  onClick={() => toggleFace(face)}
+                  className={`rounded-lg py-2 px-2 text-xs font-semibold uppercase transition-all ${
                     selectedFaces.has(face)
-                      ? 'border-obsidian bg-obsidian'
-                      : 'border-muted-foreground'
+                      ? 'bg-neon text-obsidian'
+                      : 'border border-muted-foreground bg-obsidian-card text-muted-foreground hover:bg-obsidian-elevated hover:text-foreground'
                   }`}
-                />
-                {FACE_LABELS[face]}
-              </button>
-            ))}
+                >
+                  {FACE_LABELS[face]}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

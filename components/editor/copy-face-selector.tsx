@@ -5,7 +5,6 @@ import { SkinViewer } from 'skinview3d'
 import type { BodyPart, SkinFormat } from '@/types/skin'
 import { getUVMap } from '@/types/skin'
 import { cloneImageData, imageDataToDataUrl } from '@/lib/skin-utils'
-import { GridBackground } from '@/components/ui/grid-background'
 
 type FaceType = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'
 
@@ -235,7 +234,7 @@ function FocusedPreview3D({
 
       viewer.fov = 50
       viewer.autoRotate = true
-      viewer.autoRotateSpeed = 0.5
+      viewer.autoRotateSpeed = 1.2
       viewer.controls.enableRotate = true
       viewer.controls.enableZoom = false
       viewer.controls.enablePan = false
@@ -390,14 +389,14 @@ export function CopyFaceSelector({
         </p>
 
         {/* 3D Preview with grid background */}
-        <GridBackground className="relative mb-5 flex justify-center rounded-2xl">
+        <div className="relative mb-5 flex justify-center rounded-2xl cyber-grid bg-obsidian-card overflow-hidden">
           <FocusedPreview3D 
             skinUrl={previewUrl} 
             bodyPart={sourcePart}
             width={280} 
             height={200} 
           />
-        </GridBackground>
+        </div>
 
         {/* Mode toggle for limbs */}
         {hasOppositeLimb && (

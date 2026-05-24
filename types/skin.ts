@@ -13,6 +13,7 @@ export type BrushTool =
   | 'faux-depth' 
   | 'cluster'
   | 'shading'
+  | 'copy'
 
 export type SkinFormat = '64x64' | '128x128'
 

@@ -9,6 +9,7 @@ import {
   Sun,
   Undo2,
   Redo2,
+  Copy,
 } from 'lucide-react'
 import type { BrushTool, RGBAColor } from '@/types/skin'
 import { rgbaToHex } from '@/lib/brush-algorithms'
@@ -23,6 +24,7 @@ interface CombinedToolbarProps {
   canRedo: boolean
   currentColor: RGBAColor
   onColorClick: () => void
+  onCopyPart?: () => void
   shadingMode?: 'darken' | 'lighten'
   onShadingModeChange?: (mode: 'darken' | 'lighten') => void
   className?: string
@@ -34,6 +36,7 @@ const TOOLS: Array<{ id: BrushTool; icon: React.ReactNode; label: string; shortc
   { id: 'eyedropper', icon: <Pipette className="h-4 w-4" />, label: 'Eyedropper', shortcut: 'I' },
   { id: 'bucket', icon: <PaintBucket className="h-4 w-4" />, label: 'Bucket Fill', shortcut: 'G' },
   { id: 'shading', icon: <Sun className="h-4 w-4" />, label: 'Shading (Darken/Lighten)', shortcut: 'S' },
+  { id: 'copy', icon: <Copy className="h-4 w-4" />, label: 'Copy to similar parts', shortcut: 'C' },
 ]
 
 export function CombinedToolbar({
@@ -45,6 +48,7 @@ export function CombinedToolbar({
   canRedo,
   currentColor,
   onColorClick,
+  onCopyPart,
   shadingMode = 'darken',
   onShadingModeChange,
   className,
@@ -52,6 +56,11 @@ export function CombinedToolbar({
   const [localShadingMode, setLocalShadingMode] = useState<'darken' | 'lighten'>(shadingMode)
 
   const handleToolClick = (toolId: BrushTool) => {
+    if (toolId === 'copy') {
+      // Copy tool triggers action immediately
+      onCopyPart?.()
+      return
+    }
     if (toolId === 'shading' && currentTool === 'shading') {
       // Toggle between darken/lighten when clicking shading tool again
       const newMode = localShadingMode === 'darken' ? 'lighten' : 'darken'

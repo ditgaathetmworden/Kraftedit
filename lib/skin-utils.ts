@@ -1,4 +1,5 @@
-import type { SkinFormat } from '@/types/skin'
+import type { SkinFormat, BodyPart, SkinLayer } from '@/types/skin'
+import { UV_MAP_64, getUVMap } from '@/types/skin'
 
 /**
  * Load an image from URL and return ImageData
@@ -182,4 +183,71 @@ export function downloadSkinPNG(dataUrl: string, filename: string = 'skin.png'):
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
+}
+
+/**
+ * Get similar body parts for copying
+ * Arms copy to arms, legs copy to legs
+ */
+export function getSimilarBodyParts(part: BodyPart): BodyPart[] {
+  if (part === 'right_arm' || part === 'left_arm') {
+    return ['right_arm', 'left_arm']
+  }
+  if (part === 'right_leg' || part === 'left_leg') {
+    return ['right_leg', 'left_leg']
+  }
+  return [part]
+}
+
+/**
+ * Copy pixels from one body part to similar body parts
+ */
+export function copyBodyPartToSimilar(
+  imageData: ImageData,
+  sourcePart: BodyPart,
+  format: SkinFormat,
+  layer: SkinLayer
+): ImageData {
+  const newImageData = cloneImageData(imageData)
+  const uvMap = getUVMap(format)
+  const similarParts = getSimilarBodyParts(sourcePart)
+  
+  // If no similar parts to copy to, return unchanged
+  if (similarParts.length <= 1) return newImageData
+  
+  const targetParts = similarParts.filter(p => p !== sourcePart)
+  const sourceRegions = uvMap[sourcePart]
+  
+  // For outer layer, we need to use different UV regions (offset by certain amounts)
+  // For simplicity, we'll just copy all faces of the body part
+  
+  for (const targetPart of targetParts) {
+    const targetRegions = uvMap[targetPart]
+    
+    // Copy each face
+    for (const face of ['front', 'back', 'left', 'right', 'top', 'bottom'] as const) {
+      const srcRegion = sourceRegions[face]
+      const dstRegion = targetRegions[face]
+      
+      // Copy pixel by pixel
+      for (let y = 0; y < srcRegion.height; y++) {
+        for (let x = 0; x < srcRegion.width; x++) {
+          const srcX = srcRegion.x + x
+          const srcY = srcRegion.y + y
+          const dstX = dstRegion.x + x
+          const dstY = dstRegion.y + y
+          
+          const srcIdx = (srcY * imageData.width + srcX) * 4
+          const dstIdx = (dstY * imageData.width + dstX) * 4
+          
+          newImageData.data[dstIdx] = imageData.data[srcIdx]
+          newImageData.data[dstIdx + 1] = imageData.data[srcIdx + 1]
+          newImageData.data[dstIdx + 2] = imageData.data[srcIdx + 2]
+          newImageData.data[dstIdx + 3] = imageData.data[srcIdx + 3]
+        }
+      }
+    }
+  }
+  
+  return newImageData
 }

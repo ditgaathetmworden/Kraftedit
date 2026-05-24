@@ -20,12 +20,9 @@ import {
   imageDataToDataUrl,
   downloadSkin,
   cloneImageData,
-  getSimilarBodyParts,
-  copyBodyPartFaces
 } from '@/lib/skin-utils'
 import { extractPalette } from '@/lib/brush-algorithms'
-import type { HistoryState, BodyFace } from '@/types/skin'
-import { BODY_FACES } from '@/types/skin'
+import type { HistoryState } from '@/types/skin'
 
 export default function EditorPage() {
   const router = useRouter()
@@ -179,22 +176,9 @@ export default function EditorPage() {
     setShowCopyFaceSelector(true)
   }, [])
 
-  const confirmCopyFaces = useCallback(
-    (
-      sourceFaces: Array<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'>,
-      destinationFaces: Array<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'>
-    ) => {
+  const handleCopyConfirm = useCallback(
+    (newImageData: ImageData) => {
       if (!skinImageData) return
-      
-      // Get target parts
-      const similarParts = getSimilarBodyParts(selectedPart)
-      const targetParts = similarParts.filter(p => p !== selectedPart)
-      
-      // If no target parts, do nothing
-      if (targetParts.length === 0) {
-        console.log('[v0] No similar body parts to copy to')
-        return
-      }
       
       // Save to history first
       const historyState: HistoryState = {
@@ -204,28 +188,11 @@ export default function EditorPage() {
       }
       pushHistory(historyState)
       
-      // Perform the copy with source and destination faces
-      const newImageData = copyBodyPartFaces(
-        skinImageData,
-        selectedPart,
-        targetParts,
-        sourceFaces,
-        destinationFaces,
-        skinFormat
-      )
       setSkinImageData(newImageData)
       setSkinUrl(imageDataToDataUrl(newImageData))
     },
-    [skinImageData, selectedPart, skinFormat, selectedLayer, pushHistory, setSkinImageData, setSkinUrl]
+    [skinImageData, selectedLayer, pushHistory, setSkinImageData, setSkinUrl]
   )
-
-  const handleToggleCopyTargetFace = (face: BodyFace) => {
-    // Placeholder - no longer used
-  }
-
-  const handleToggleCopyPart = (part: string) => {
-    // Placeholder - no longer used
-  }
 
   const handleSave = async (name: string, isPublic: boolean) => {
     setIsSaving(true)
@@ -481,7 +448,9 @@ export default function EditorPage() {
         onClose={() => setShowCopyFaceSelector(false)}
         sourcePart={selectedPart}
         skinUrl={skinUrl}
-        onConfirm={confirmCopyFaces}
+        skinImageData={skinImageData}
+        skinFormat={skinFormat}
+        onConfirm={handleCopyConfirm}
       />
     </div>
   )

@@ -13,6 +13,7 @@ import { ColorPickerModal } from '@/components/editor/color-picker-modal'
 import { CopyFaceSelector } from '@/components/editor/copy-face-selector'
 import { SaveModal } from '@/components/editor/save-modal'
 import { BottomNav } from '@/components/layout/bottom-nav'
+import { GridBackground } from '@/components/ui/grid-background'
 import { 
   loadSkinFromUrl, 
   loadSkinFromFile, 
@@ -85,9 +86,25 @@ export default function EditorPage() {
             setCurrentColor(extractedPalette[0])
           }
         } else {
-          const blankSkin = createBlankSkin('64x64')
-          setSkinImageData(blankSkin)
-          setSkinFormat('64x64')
+          // Load default skin
+          try {
+            const imageData = await loadSkinFromUrl('/images/default-skin.png')
+            const format = imageData.width >= 128 ? '128x128' : '64x64'
+            setSkinImageData(imageData)
+            setSkinFormat(format)
+            setSkinUrl(imageDataToDataUrl(imageData))
+            
+            const extractedPalette = extractPalette(imageData, 20)
+            if (extractedPalette.length > 0) {
+              setPalette(extractedPalette)
+              setCurrentColor(extractedPalette[0])
+            }
+          } catch (error) {
+            console.error('Failed to load default skin:', error)
+            const blankSkin = createBlankSkin('64x64')
+            setSkinImageData(blankSkin)
+            setSkinFormat('64x64')
+          }
         }
       } catch (error) {
         console.error('Failed to load skin:', error)
@@ -309,7 +326,7 @@ export default function EditorPage() {
       {/* Main Editor - flex grow to fill space */}
       <main className="flex min-h-0 flex-1 flex-col">
         {/* Body Part Selector - compact */}
-        <section className="shrink-0 border-b border-border bg-obsidian-surface px-3 py-1.5">
+        <section className="shrink-0 bg-obsidian-surface px-3 py-1.5">
           <BodyPartSelector
             selectedPart={selectedPart}
             selectedFace={selectedFace}
@@ -319,14 +336,14 @@ export default function EditorPage() {
         </section>
 
         {/* 3D/2D View - flex-1 to take all available space */}
-        <section className="relative min-h-0 flex-1 cyber-grid">
-          <div className="flex h-full w-full items-center justify-center">
+        <section className="relative min-h-0 flex-1">
+          <GridBackground className="flex h-full w-full items-center justify-center rounded-none">
             {viewMode === '3d' ? (
               <div className="relative flex h-full w-full max-w-sm items-center justify-center">
                 <SkinViewer3D
                   skinUrl={skinUrl}
                   width={Math.min(320, typeof window !== 'undefined' ? window.innerWidth - 32 : 320)}
-                  height={typeof window !== 'undefined' ? window.innerHeight - 300 : 400}
+                  height={typeof window !== 'undefined' ? window.innerHeight - 360 : 400}
                   animation="idle"
                   autoRotate={false}
                   selectedPart={selectedPart}
@@ -364,11 +381,11 @@ export default function EditorPage() {
                 </button>
               </div>
             )}
-          </div>
+          </GridBackground>
         </section>
 
         {/* Layer Toggle - compact */}
-        <section className="shrink-0 border-t border-border bg-obsidian-surface px-3 py-1.5">
+        <section className="shrink-0 bg-obsidian-surface px-3 py-1.5">
           <LayerToggle
             selectedLayer={selectedLayer}
             onLayerChange={setSelectedLayer}

@@ -257,38 +257,47 @@ export function copyBodyPartFaces(
   imageData: ImageData,
   sourcePart: BodyPart,
   targetParts: BodyPart[],
-  selectedFaces: Array<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'>,
+  sourceFaces: Array<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'>,
+  destinationFaces: Array<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'>,
   format: SkinFormat
 ): ImageData {
   const newImageData = cloneImageData(imageData)
   const uvMap = getUVMap(format)
   const sourceRegions = uvMap[sourcePart]
   
+  // If no source or destination faces selected, return unchanged
+  if (sourceFaces.length === 0 || destinationFaces.length === 0) {
+    console.log('[v0] No source or destination faces selected')
+    return newImageData
+  }
+  
   for (const targetPart of targetParts) {
     if (targetPart === sourcePart) continue // Skip self
     
     const targetRegions = uvMap[targetPart]
     
-    // Copy only selected faces
-    for (const face of selectedFaces) {
-      const srcRegion = sourceRegions[face]
-      const dstRegion = targetRegions[face]
-      
-      // Copy pixel by pixel
-      for (let y = 0; y < srcRegion.height; y++) {
-        for (let x = 0; x < srcRegion.width; x++) {
-          const srcX = srcRegion.x + x
-          const srcY = srcRegion.y + y
-          const dstX = dstRegion.x + x
-          const dstY = dstRegion.y + y
-          
-          const srcIdx = (srcY * imageData.width + srcX) * 4
-          const dstIdx = (dstY * imageData.width + dstX) * 4
-          
-          newImageData.data[dstIdx] = imageData.data[srcIdx]
-          newImageData.data[dstIdx + 1] = imageData.data[srcIdx + 1]
-          newImageData.data[dstIdx + 2] = imageData.data[srcIdx + 2]
-          newImageData.data[dstIdx + 3] = imageData.data[srcIdx + 3]
+    // Copy each source face to each destination face
+    for (const srcFace of sourceFaces) {
+      for (const dstFace of destinationFaces) {
+        const srcRegion = sourceRegions[srcFace]
+        const dstRegion = targetRegions[dstFace]
+        
+        // Copy pixel by pixel
+        for (let y = 0; y < srcRegion.height; y++) {
+          for (let x = 0; x < srcRegion.width; x++) {
+            const srcX = srcRegion.x + x
+            const srcY = srcRegion.y + y
+            const dstX = dstRegion.x + x
+            const dstY = dstRegion.y + y
+            
+            const srcIdx = (srcY * imageData.width + srcX) * 4
+            const dstIdx = (dstY * imageData.width + dstX) * 4
+            
+            newImageData.data[dstIdx] = imageData.data[srcIdx]
+            newImageData.data[dstIdx + 1] = imageData.data[srcIdx + 1]
+            newImageData.data[dstIdx + 2] = imageData.data[srcIdx + 2]
+            newImageData.data[dstIdx + 3] = imageData.data[srcIdx + 3]
+          }
         }
       }
     }

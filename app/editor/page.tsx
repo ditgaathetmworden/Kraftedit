@@ -179,38 +179,45 @@ export default function EditorPage() {
     setShowCopyFaceSelector(true)
   }, [])
 
-  const confirmCopyFaces = useCallback((selectedFaces: Array<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'>) => {
-    if (!skinImageData) return
-    
-    // Get target parts
-    const similarParts = getSimilarBodyParts(selectedPart)
-    const targetParts = similarParts.filter(p => p !== selectedPart)
-    
-    // If no target parts, do nothing
-    if (targetParts.length === 0) {
-      console.log('[v0] No similar body parts to copy to')
-      return
-    }
-    
-    // Save to history first
-    const historyState: HistoryState = {
-      imageData: cloneImageData(skinImageData),
-      layer: selectedLayer,
-      timestamp: Date.now(),
-    }
-    pushHistory(historyState)
-    
-    // Perform the copy
-    const newImageData = copyBodyPartFaces(
-      skinImageData,
-      selectedPart,
-      targetParts,
-      selectedFaces,
-      skinFormat
-    )
-    setSkinImageData(newImageData)
-    setSkinUrl(imageDataToDataUrl(newImageData))
-  }, [skinImageData, selectedPart, skinFormat, selectedLayer, pushHistory, setSkinImageData, setSkinUrl])
+  const confirmCopyFaces = useCallback(
+    (
+      sourceFaces: Array<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'>,
+      destinationFaces: Array<'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'>
+    ) => {
+      if (!skinImageData) return
+      
+      // Get target parts
+      const similarParts = getSimilarBodyParts(selectedPart)
+      const targetParts = similarParts.filter(p => p !== selectedPart)
+      
+      // If no target parts, do nothing
+      if (targetParts.length === 0) {
+        console.log('[v0] No similar body parts to copy to')
+        return
+      }
+      
+      // Save to history first
+      const historyState: HistoryState = {
+        imageData: cloneImageData(skinImageData),
+        layer: selectedLayer,
+        timestamp: Date.now(),
+      }
+      pushHistory(historyState)
+      
+      // Perform the copy with source and destination faces
+      const newImageData = copyBodyPartFaces(
+        skinImageData,
+        selectedPart,
+        targetParts,
+        sourceFaces,
+        destinationFaces,
+        skinFormat
+      )
+      setSkinImageData(newImageData)
+      setSkinUrl(imageDataToDataUrl(newImageData))
+    },
+    [skinImageData, selectedPart, skinFormat, selectedLayer, pushHistory, setSkinImageData, setSkinUrl]
+  )
 
   const handleToggleCopyTargetFace = (face: BodyFace) => {
     // Placeholder - no longer used

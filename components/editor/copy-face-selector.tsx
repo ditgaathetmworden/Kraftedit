@@ -39,25 +39,20 @@ function getOppositeLimb(part: BodyPart): BodyPart | null {
 function copyFacesToOthers(
   imageData: ImageData,
   part: BodyPart,
-  selectedFaces: FaceType[],
+  sourceFace: FaceType,
+  targetFaces: FaceType[],
   format: SkinFormat
 ): ImageData {
-  if (selectedFaces.length === 0) return imageData
+  if (targetFaces.length === 0) return imageData
   
   const newImageData = cloneImageData(imageData)
   const uvMap = getUVMap(format)
   const regions = uvMap[part]
   
-  // Use first selected face as source
-  const sourceFace = selectedFaces[0]
   const srcRegion = regions[sourceFace]
   
-  // Get all available faces for this part
-  const allFaces = getAvailableFaces(part)
-  
-  // Copy to non-selected faces
-  for (const targetFace of allFaces) {
-    if (selectedFaces.includes(targetFace)) continue
+  for (const targetFace of targetFaces) {
+    if (targetFace === sourceFace) continue
     
     const dstRegion = regions[targetFace]
     const copyHeight = Math.min(srcRegion.height, dstRegion.height)
@@ -125,17 +120,79 @@ function copyLimbToOpposite(
   return newImageData
 }
 
+// Small 2D preview of a single face
+function FacePreview2D({
+  imageData,
+  part,
+  face,
+  format,
+  size = 48,
+}: {
+  imageData: ImageData | null
+  part: BodyPart
+  face: FaceType
+  format: SkinFormat
+  size?: number
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    if (!canvasRef.current || !imageData) return
+
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const uvMap = getUVMap(format)
+    const region = uvMap[part][face]
+
+    // Clear canvas
+    ctx.clearRect(0, 0, size, size)
+
+    // Create temp canvas to extract face pixels
+    const tempCanvas = document.createElement('canvas')
+    tempCanvas.width = imageData.width
+    tempCanvas.height = imageData.height
+    const tempCtx = tempCanvas.getContext('2d')
+    if (!tempCtx) return
+
+    tempCtx.putImageData(imageData, 0, 0)
+
+    // Draw the face region scaled to fit
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(
+      tempCanvas,
+      region.x,
+      region.y,
+      region.width,
+      region.height,
+      0,
+      0,
+      size,
+      size
+    )
+  }, [imageData, part, face, format, size])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={size}
+      height={size}
+      className="rounded-lg border border-border/50"
+      style={{ imageRendering: 'pixelated' }}
+    />
+  )
+}
+
 // Focused 3D Preview component that zooms into the selected body part
 function FocusedPreview3D({ 
   skinUrl,
   bodyPart,
-  selectedFaces,
   width = 200,
   height = 200,
 }: { 
   skinUrl: string | null
   bodyPart: BodyPart
-  selectedFaces: FaceType[]
   width?: number
   height?: number
 }) {
@@ -158,7 +215,6 @@ function FocusedPreview3D({
         skin: skinUrl,
       })
 
-      // Set camera position based on body part for focused view
       viewer.fov = 50
       viewer.autoRotate = true
       viewer.autoRotateSpeed = 1.2
@@ -207,7 +263,6 @@ function FocusedPreview3D({
     }
   }, [skinUrl, bodyPart, width, height])
 
-  // Update skin when URL changes
   useEffect(() => {
     if (viewerRef.current && skinUrl) {
       viewerRef.current.loadSkin(skinUrl).catch(console.error)
@@ -215,19 +270,11 @@ function FocusedPreview3D({
   }, [skinUrl])
 
   return (
-    <div className="relative">
-      <canvas
-        ref={canvasRef}
-        className="rounded-2xl"
-        style={{ width, height }}
-      />
-      {/* Green indicator line showing selected face */}
-      {selectedFaces.length > 0 && (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-          <div className="h-1 w-16 rounded-full bg-neon shadow-lg shadow-neon/50" />
-        </div>
-      )}
-    </div>
+    <canvas
+      ref={canvasRef}
+      className="rounded-2xl"
+      style={{ width, height }}
+    />
   )
 }
 
@@ -240,7 +287,8 @@ export function CopyFaceSelector({
   skinFormat,
   onConfirm,
 }: CopyFaceSelectorProps) {
-  const [selectedFaces, setSelectedFaces] = useState<Set<FaceType>>(new Set())
+  const [sourceFace, setSourceFace] = useState<FaceType>('front')
+  const [targetFaces, setTargetFaces] = useState<Set<FaceType>>(new Set())
   const [copyMode, setCopyMode] = useState<'face' | 'limb'>('face')
 
   const availableFaces = useMemo(() => getAvailableFaces(sourcePart), [sourcePart])
@@ -250,7 +298,8 @@ export function CopyFaceSelector({
   // Reset selections when part changes or modal opens
   useEffect(() => {
     if (isOpen) {
-      setSelectedFaces(new Set())
+      setSourceFace('front')
+      setTargetFaces(new Set())
       setCopyMode('face')
     }
   }, [sourcePart, isOpen])
@@ -263,17 +312,18 @@ export function CopyFaceSelector({
       return copyLimbToOpposite(skinImageData, sourcePart, skinFormat)
     }
     
-    if (copyMode === 'face' && selectedFaces.size > 0) {
+    if (copyMode === 'face' && targetFaces.size > 0) {
       return copyFacesToOthers(
         skinImageData,
         sourcePart,
-        Array.from(selectedFaces),
+        sourceFace,
+        Array.from(targetFaces),
         skinFormat
       )
     }
     
     return skinImageData
-  }, [skinImageData, copyMode, hasOppositeLimb, sourcePart, skinFormat, selectedFaces])
+  }, [skinImageData, copyMode, hasOppositeLimb, sourcePart, skinFormat, sourceFace, targetFaces])
 
   // Convert to URL for 3D preview
   const previewUrl = useMemo(() => {
@@ -281,14 +331,25 @@ export function CopyFaceSelector({
     return imageDataToDataUrl(previewImageData)
   }, [previewImageData])
 
-  const toggleFace = useCallback((face: FaceType) => {
-    setSelectedFaces(prev => {
+  const toggleTargetFace = useCallback((face: FaceType) => {
+    if (face === sourceFace) return // Can't copy to self
+    setTargetFaces(prev => {
       const newSet = new Set(prev)
       if (newSet.has(face)) {
         newSet.delete(face)
       } else {
         newSet.add(face)
       }
+      return newSet
+    })
+  }, [sourceFace])
+
+  const selectSourceFace = useCallback((face: FaceType) => {
+    setSourceFace(face)
+    // Remove from targets if it was selected
+    setTargetFaces(prev => {
+      const newSet = new Set(prev)
+      newSet.delete(face)
       return newSet
     })
   }, [])
@@ -298,18 +359,18 @@ export function CopyFaceSelector({
     
     if (copyMode === 'limb' && hasOppositeLimb) {
       onConfirm(previewImageData)
-    } else if (copyMode === 'face' && selectedFaces.size > 0) {
+    } else if (copyMode === 'face' && targetFaces.size > 0) {
       onConfirm(previewImageData)
     }
     
     onClose()
-  }, [previewImageData, skinImageData, copyMode, hasOppositeLimb, selectedFaces, onConfirm, onClose])
+  }, [previewImageData, skinImageData, copyMode, hasOppositeLimb, targetFaces, onConfirm, onClose])
 
   if (!isOpen) return null
 
   const partLabel = sourcePart.replace('_', ' ').toUpperCase()
   const oppositePartLabel = oppositeLimb?.replace('_', ' ').toUpperCase()
-  const canApply = copyMode === 'limb' ? hasOppositeLimb : selectedFaces.size > 0
+  const canApply = copyMode === 'limb' ? hasOppositeLimb : targetFaces.size > 0
 
   return (
     <div 
@@ -321,20 +382,35 @@ export function CopyFaceSelector({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <h2 className="text-lg font-bold text-foreground">Copy Faces</h2>
+        <h2 className="text-lg font-bold text-foreground">Copy sides</h2>
         <p className="mb-4 text-sm text-muted-foreground">
           Copy selected sides from <span className="font-semibold text-neon">{partLabel}</span> to all sides of
         </p>
 
-        {/* 3D Preview - Focused on body part */}
-        <div className="mb-5 flex justify-center rounded-2xl bg-obsidian-card p-3">
+        {/* 3D Preview with 2D source preview overlay */}
+        <div className="relative mb-5 flex justify-center rounded-2xl">
           <FocusedPreview3D 
             skinUrl={previewUrl} 
             bodyPart={sourcePart}
-            selectedFaces={Array.from(selectedFaces)}
-            width={220} 
-            height={200} 
+            width={280} 
+            height={220} 
           />
+          
+          {/* 2D Source Face Preview - bottom right corner */}
+          {copyMode === 'face' && (
+            <div className="absolute bottom-3 right-3 flex flex-col items-center gap-1">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Copy from
+              </span>
+              <FacePreview2D
+                imageData={skinImageData}
+                part={sourcePart}
+                face={sourceFace}
+                format={skinFormat}
+                size={40}
+              />
+            </div>
+          )}
         </div>
 
         {/* Mode toggle for limbs */}
@@ -365,17 +441,17 @@ export function CopyFaceSelector({
 
         {copyMode === 'face' ? (
           <>
-            {/* Destination Sides */}
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Destination Sides
+            {/* Source Face Selection */}
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Source
             </p>
-            <div className="mb-5 grid grid-cols-3 gap-2">
+            <div className="mb-4 flex flex-wrap gap-1.5">
               {availableFaces.map((face) => (
                 <button
-                  key={face}
-                  onClick={() => toggleFace(face)}
-                  className={`rounded-xl py-3 text-sm font-semibold uppercase transition-all ${
-                    selectedFaces.has(face)
+                  key={`source-${face}`}
+                  onClick={() => selectSourceFace(face)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase transition-all ${
+                    sourceFace === face
                       ? 'bg-neon text-obsidian'
                       : 'bg-obsidian-card text-muted-foreground hover:text-foreground'
                   }`}
@@ -383,6 +459,33 @@ export function CopyFaceSelector({
                   {face}
                 </button>
               ))}
+            </div>
+
+            {/* Target Faces */}
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Copy to
+            </p>
+            <div className="mb-5 grid grid-cols-3 gap-2">
+              {availableFaces.map((face) => {
+                const isSource = face === sourceFace
+                const isSelected = targetFaces.has(face)
+                return (
+                  <button
+                    key={`target-${face}`}
+                    onClick={() => toggleTargetFace(face)}
+                    disabled={isSource}
+                    className={`rounded-xl py-3 text-sm font-semibold uppercase transition-all ${
+                      isSource
+                        ? 'bg-obsidian-card/50 text-muted-foreground/30 cursor-not-allowed'
+                        : isSelected
+                          ? 'bg-neon text-obsidian'
+                          : 'bg-obsidian-card text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {face}
+                  </button>
+                )
+              })}
             </div>
           </>
         ) : (

@@ -326,7 +326,7 @@ export default function EditorPage() {
       {/* Main Editor - flex grow to fill space */}
       <main className="flex min-h-0 flex-1 flex-col">
         {/* Body Part Selector - compact */}
-        <section className="shrink-0 border-b border-border bg-obsidian-surface px-3 py-1.5">
+        <section className="shrink-0 bg-obsidian-surface px-3 py-1.5">
           <BodyPartSelector
             selectedPart={selectedPart}
             selectedFace={selectedFace}
@@ -336,8 +336,8 @@ export default function EditorPage() {
         </section>
 
         {/* 3D/2D View - flex-1 to take all available space */}
-        <section className="relative min-h-0 flex-1">
-          <GridBackground className="flex h-full w-full items-center justify-center rounded-none">
+        <section className="relative min-h-0 flex-1 -my-px">
+          <GridBackground className="flex h-full w-full items-center justify-center">
             {viewMode === '3d' ? (
               <div className="relative flex h-full w-full max-w-sm items-center justify-center">
                 <SkinViewer3D
@@ -385,7 +385,7 @@ export default function EditorPage() {
         </section>
 
         {/* Layer Toggle - compact */}
-        <section className="shrink-0 border-t border-border bg-obsidian-surface px-3 py-1.5">
+        <section className="shrink-0 bg-obsidian-surface px-3 py-1.5">
           <LayerToggle
             selectedLayer={selectedLayer}
             onLayerChange={setSelectedLayer}

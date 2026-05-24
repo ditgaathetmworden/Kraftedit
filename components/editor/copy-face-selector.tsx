@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useCallback, useMemo, useEffect } from 'react'
-import type { BodyPart, BodyFace, SkinFormat } from '@/types/skin'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+import { SkinViewer } from 'skinview3d'
+import type { BodyPart, SkinFormat } from '@/types/skin'
 import { getUVMap } from '@/types/skin'
 import { cloneImageData, imageDataToDataUrl } from '@/lib/skin-utils'
 
@@ -22,10 +23,6 @@ function getAvailableFaces(part: BodyPart): FaceType[] {
   if (part === 'head') {
     return ['front', 'back', 'left', 'right', 'top', 'bottom']
   }
-  if (part === 'body') {
-    return ['front', 'back', 'left', 'right']
-  }
-  // Arms and legs
   return ['front', 'back', 'left', 'right']
 }
 
@@ -120,23 +117,17 @@ function copyLimbToOpposite(
   return newImageData
 }
 
-// Face preview component - renders a single face from imageData
-function FacePreview({ 
+// Small 2D face preview
+function SourceFacePreview({ 
   imageData, 
   part, 
   face, 
-  format, 
-  size = 40,
-  isHighlighted = false,
-  label 
+  format,
 }: { 
   imageData: ImageData | null
   part: BodyPart
   face: FaceType
   format: SkinFormat
-  size?: number
-  isHighlighted?: boolean
-  label?: string
 }) {
   const canvasRef = useCallback((canvas: HTMLCanvasElement | null) => {
     if (!canvas || !imageData) return
@@ -145,18 +136,14 @@ function FacePreview({
 
     const uvMap = getUVMap(format)
     const region = uvMap[part][face]
+    const size = 64
 
     canvas.width = size
     canvas.height = size
 
-    // Checkerboard background
-    const checkSize = size / 8
-    for (let y = 0; y < 8; y++) {
-      for (let x = 0; x < 8; x++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? '#1a1a1a' : '#252525'
-        ctx.fillRect(x * checkSize, y * checkSize, checkSize, checkSize)
-      }
-    }
+    // Dark background
+    ctx.fillStyle = '#0a0a0a'
+    ctx.fillRect(0, 0, size, size)
 
     // Draw face pixels
     const pixelSize = size / Math.max(region.width, region.height)
@@ -186,17 +173,78 @@ function FacePreview({
         }
       }
     }
-  }, [imageData, part, face, format, size])
+  }, [imageData, part, face, format])
 
   return (
-    <div className="flex flex-col items-center gap-1">
-      <canvas 
-        ref={canvasRef}
-        className={`rounded border-2 ${isHighlighted ? 'border-neon' : 'border-border'}`}
-        style={{ width: size, height: size }}
-      />
-      {label && <span className="text-[10px] text-muted-foreground uppercase">{label}</span>}
-    </div>
+    <canvas 
+      ref={canvasRef}
+      className="rounded-lg border-2 border-neon"
+      style={{ width: 64, height: 64 }}
+    />
+  )
+}
+
+// 3D Preview component
+function Preview3D({ 
+  skinUrl,
+  width = 200,
+  height = 240,
+}: { 
+  skinUrl: string | null
+  width?: number
+  height?: number
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const viewerRef = useRef<SkinViewer | null>(null)
+
+  useEffect(() => {
+    if (!canvasRef.current || !skinUrl) return
+
+    if (viewerRef.current) {
+      viewerRef.current.loadSkin(skinUrl).catch(console.error)
+      return
+    }
+
+    try {
+      const viewer = new SkinViewer({
+        canvas: canvasRef.current,
+        width,
+        height,
+        skin: skinUrl,
+      })
+
+      viewer.fov = 40
+      viewer.zoom = 0.95
+      viewer.autoRotate = true
+      viewer.autoRotateSpeed = 1.5
+      viewer.controls.enableRotate = true
+      viewer.controls.enableZoom = false
+      viewer.controls.enablePan = false
+
+      viewerRef.current = viewer
+    } catch (error) {
+      console.error('Failed to initialize 3D preview:', error)
+    }
+
+    return () => {
+      viewerRef.current?.dispose()
+      viewerRef.current = null
+    }
+  }, [skinUrl, width, height])
+
+  // Update skin when URL changes
+  useEffect(() => {
+    if (viewerRef.current && skinUrl) {
+      viewerRef.current.loadSkin(skinUrl).catch(console.error)
+    }
+  }, [skinUrl])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="rounded-xl"
+      style={{ width, height }}
+    />
   )
 }
 
@@ -204,7 +252,6 @@ export function CopyFaceSelector({
   isOpen,
   onClose,
   sourcePart,
-  skinUrl,
   skinImageData,
   skinFormat,
   onConfirm,
@@ -245,6 +292,12 @@ export function CopyFaceSelector({
     return skinImageData
   }, [skinImageData, copyMode, hasOppositeLimb, sourcePart, skinFormat, selectedSourceFace, selectedTargetFaces])
 
+  // Convert to URL for 3D preview
+  const previewUrl = useMemo(() => {
+    if (!previewImageData) return null
+    return imageDataToDataUrl(previewImageData)
+  }, [previewImageData])
+
   const toggleTargetFace = useCallback((face: FaceType) => {
     if (face === selectedSourceFace) return
     setSelectedTargetFaces(prev => {
@@ -258,15 +311,9 @@ export function CopyFaceSelector({
     })
   }, [selectedSourceFace])
 
-  const selectAllTargetFaces = useCallback(() => {
-    const allFaces = new Set(availableFaces.filter(f => f !== selectedSourceFace))
-    setSelectedTargetFaces(allFaces)
-  }, [availableFaces, selectedSourceFace])
-
   const handleConfirm = useCallback(() => {
     if (!previewImageData || !skinImageData) return
     
-    // Only confirm if something changed
     if (copyMode === 'limb' && hasOppositeLimb) {
       onConfirm(previewImageData)
     } else if (copyMode === 'face' && selectedTargetFaces.size > 0) {
@@ -280,25 +327,26 @@ export function CopyFaceSelector({
 
   const partLabel = sourcePart.replace('_', ' ').toUpperCase()
   const oppositePartLabel = oppositeLimb?.replace('_', ' ').toUpperCase()
+  const canApply = copyMode === 'limb' ? hasOppositeLimb : selectedTargetFaces.size > 0
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-obsidian-surface p-4">
-        {/* Header */}
-        <h2 className="mb-1 text-base font-bold text-foreground">Copy Tool</h2>
-        <p className="mb-4 text-xs text-muted-foreground">
-          Copy faces from <span className="font-semibold text-neon">{partLabel}</span>
-        </p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
+      <div className="w-full max-w-sm rounded-2xl border border-border bg-obsidian p-4">
+        
+        {/* 3D Preview - Main focus */}
+        <div className="mb-4 flex justify-center rounded-xl bg-obsidian-card p-2">
+          <Preview3D skinUrl={previewUrl} width={180} height={220} />
+        </div>
 
-        {/* Mode Toggle (only for limbs) */}
+        {/* Mode toggle for limbs */}
         {hasOppositeLimb && (
-          <div className="mb-4 flex gap-2">
+          <div className="mb-3 flex gap-2">
             <button
               onClick={() => setCopyMode('face')}
               className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-all ${
                 copyMode === 'face'
                   ? 'bg-neon text-obsidian'
-                  : 'border border-border bg-obsidian-card text-muted-foreground hover:text-foreground'
+                  : 'bg-obsidian-card text-muted-foreground'
               }`}
             >
               Copy Face
@@ -308,22 +356,27 @@ export function CopyFaceSelector({
               className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-all ${
                 copyMode === 'limb'
                   ? 'bg-neon text-obsidian'
-                  : 'border border-border bg-obsidian-card text-muted-foreground hover:text-foreground'
+                  : 'bg-obsidian-card text-muted-foreground'
               }`}
             >
-              Copy to {oppositePartLabel}
+              Mirror to {oppositePartLabel}
             </button>
           </div>
         )}
 
         {copyMode === 'face' ? (
-          <>
-            {/* Source Face Selection */}
-            <div className="mb-4">
-              <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Select source face
-              </p>
-              <div className="flex flex-wrap gap-2">
+          <div className="flex gap-3">
+            {/* Source preview */}
+            <div className="flex flex-col items-center">
+              <span className="mb-1.5 text-[10px] font-semibold text-neon uppercase">Source</span>
+              <SourceFacePreview
+                imageData={skinImageData}
+                part={sourcePart}
+                face={selectedSourceFace}
+                format={skinFormat}
+              />
+              {/* Source face buttons */}
+              <div className="mt-2 flex flex-wrap justify-center gap-1">
                 {availableFaces.map((face) => (
                   <button
                     key={face}
@@ -335,43 +388,40 @@ export function CopyFaceSelector({
                         return newSet
                       })
                     }}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase transition-all ${
+                    className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase transition-all ${
                       selectedSourceFace === face
                         ? 'bg-neon text-obsidian'
-                        : 'border border-border bg-obsidian-card text-muted-foreground hover:text-foreground'
+                        : 'bg-obsidian-card text-muted-foreground'
                     }`}
                   >
-                    {face}
+                    {face.slice(0, 2)}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Target Faces Selection */}
-            <div className="mb-4">
-              <div className="mb-2 flex items-center justify-between">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Copy to faces
-                </p>
-                <button
-                  onClick={selectAllTargetFaces}
-                  className="text-[10px] font-medium text-neon hover:underline"
-                >
-                  Select All
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
+            {/* Arrow */}
+            <div className="flex items-center justify-center text-muted-foreground">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </div>
+
+            {/* Target faces */}
+            <div className="flex-1">
+              <span className="mb-1.5 block text-[10px] font-semibold text-purple-400 uppercase">Copy to</span>
+              <div className="flex flex-wrap gap-1.5">
                 {availableFaces.map((face) => (
                   <button
                     key={face}
                     onClick={() => toggleTargetFace(face)}
                     disabled={face === selectedSourceFace}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase transition-all ${
+                    className={`rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase transition-all ${
                       face === selectedSourceFace
-                        ? 'cursor-not-allowed border border-border/50 bg-obsidian-card/50 text-muted-foreground/50'
+                        ? 'cursor-not-allowed bg-obsidian-card/30 text-muted-foreground/30'
                         : selectedTargetFaces.has(face)
                           ? 'bg-purple-500 text-white'
-                          : 'border border-border bg-obsidian-card text-muted-foreground hover:text-foreground'
+                          : 'bg-obsidian-card text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     {face}
@@ -379,92 +429,27 @@ export function CopyFaceSelector({
                 ))}
               </div>
             </div>
-
-            {/* Live Preview */}
-            <div className="mb-4">
-              <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Preview
-              </p>
-              <div className="rounded-xl border border-border bg-obsidian-card p-3">
-                <div className="flex items-center justify-center gap-3 flex-wrap">
-                  {availableFaces.map((face) => (
-                    <FacePreview
-                      key={face}
-                      imageData={previewImageData}
-                      part={sourcePart}
-                      face={face}
-                      format={skinFormat}
-                      size={48}
-                      isHighlighted={face === selectedSourceFace || selectedTargetFaces.has(face)}
-                      label={face}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </>
+          </div>
         ) : (
-          /* Limb Copy Preview */
-          <div className="mb-4">
-            <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Preview: {partLabel} → {oppositePartLabel}
-            </p>
-            <div className="rounded-xl border border-border bg-obsidian-card p-3">
-              <div className="grid grid-cols-2 gap-4">
-                {/* Source Limb */}
-                <div>
-                  <p className="mb-2 text-center text-[10px] font-medium text-neon">{partLabel}</p>
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {['front', 'back', 'left', 'right'].map((face) => (
-                      <FacePreview
-                        key={face}
-                        imageData={skinImageData}
-                        part={sourcePart}
-                        face={face as FaceType}
-                        format={skinFormat}
-                        size={36}
-                        label={face}
-                      />
-                    ))}
-                  </div>
-                </div>
-                {/* Target Limb */}
-                <div>
-                  <p className="mb-2 text-center text-[10px] font-medium text-purple-400">{oppositePartLabel}</p>
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {['front', 'back', 'left', 'right'].map((face) => (
-                      <FacePreview
-                        key={face}
-                        imageData={previewImageData}
-                        part={oppositeLimb!}
-                        face={face as FaceType}
-                        format={skinFormat}
-                        size={36}
-                        isHighlighted={true}
-                        label={face}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div className="text-center text-sm text-muted-foreground">
+            Copies all faces from <span className="font-semibold text-neon">{partLabel}</span> to <span className="font-semibold text-purple-400">{oppositePartLabel}</span>
           </div>
         )}
 
         {/* Actions */}
-        <div className="flex gap-3">
+        <div className="mt-4 flex gap-2">
           <button
             onClick={onClose}
-            className="flex-1 rounded-xl border border-border bg-obsidian-card py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-obsidian-elevated"
+            className="flex-1 rounded-xl bg-obsidian-card py-2.5 text-sm font-medium text-foreground"
           >
             Cancel
           </button>
           <button
             onClick={handleConfirm}
-            disabled={copyMode === 'face' ? selectedTargetFaces.size === 0 : !hasOppositeLimb}
-            className="flex-1 rounded-xl bg-neon py-2.5 text-sm font-bold text-obsidian transition-colors hover:bg-neon/90 disabled:opacity-50"
+            disabled={!canApply}
+            className="flex-1 rounded-xl bg-neon py-2.5 text-sm font-bold text-obsidian disabled:opacity-40"
           >
-            Apply
+            Copy
           </button>
         </div>
       </div>

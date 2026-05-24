@@ -336,8 +336,8 @@ export default function EditorPage() {
         </section>
 
         {/* 3D/2D View - flex-1 to take all available space */}
-        <section className="relative min-h-0 flex-1">
-          <GridBackground className="flex h-full w-full items-center justify-center rounded-none">
+        <section className="relative min-h-0 flex-1 -my-px">
+          <GridBackground className="flex h-full w-full items-center justify-center">
             {viewMode === '3d' ? (
               <div className="relative flex h-full w-full max-w-sm items-center justify-center">
                 <SkinViewer3D

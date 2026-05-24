@@ -9,7 +9,7 @@ interface GridBackgroundProps {
 
 export function GridBackground({ children, className }: GridBackgroundProps) {
   return (
-    <div className={cn("cyber-grid bg-obsidian-card overflow-hidden", className)}>
+    <div className={cn("cyber-grid bg-obsidian overflow-hidden", className)}>
       {children}
     </div>
   )

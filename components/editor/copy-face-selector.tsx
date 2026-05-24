@@ -387,30 +387,14 @@ export function CopyFaceSelector({
           Copy selected sides from <span className="font-semibold text-neon">{partLabel}</span> to all sides of
         </p>
 
-        {/* 3D Preview with 2D source preview overlay */}
+        {/* 3D Preview */}
         <div className="relative mb-5 flex justify-center rounded-2xl">
           <FocusedPreview3D 
             skinUrl={previewUrl} 
             bodyPart={sourcePart}
             width={280} 
-            height={220} 
+            height={200} 
           />
-          
-          {/* 2D Source Face Preview - bottom right corner */}
-          {copyMode === 'face' && (
-            <div className="absolute bottom-3 right-3 flex flex-col items-center gap-1">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                Copy from
-              </span>
-              <FacePreview2D
-                imageData={skinImageData}
-                part={sourcePart}
-                face={sourceFace}
-                format={skinFormat}
-                size={40}
-              />
-            </div>
-          )}
         </div>
 
         {/* Mode toggle for limbs */}
@@ -441,27 +425,36 @@ export function CopyFaceSelector({
 
         {copyMode === 'face' ? (
           <>
-            {/* Source Face Selection */}
+            {/* Copy From - 2D Preview + 2x2 grid */}
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Source
+              Copy from
             </p>
-            <div className="mb-4 flex flex-wrap gap-1.5">
-              {availableFaces.map((face) => (
-                <button
-                  key={`source-${face}`}
-                  onClick={() => selectSourceFace(face)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase transition-all ${
-                    sourceFace === face
-                      ? 'bg-neon text-obsidian'
-                      : 'bg-obsidian-card text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {face}
-                </button>
-              ))}
+            <div className="mb-4 flex items-center gap-3">
+              <FacePreview2D
+                imageData={skinImageData}
+                part={sourcePart}
+                face={sourceFace}
+                format={skinFormat}
+                size={64}
+              />
+              <div className="grid flex-1 grid-cols-2 gap-1.5">
+                {(['front', 'back', 'left', 'right'] as FaceType[]).map((face) => (
+                  <button
+                    key={`source-${face}`}
+                    onClick={() => selectSourceFace(face)}
+                    className={`rounded-lg py-2 text-xs font-semibold uppercase transition-all ${
+                      sourceFace === face
+                        ? 'bg-neon text-obsidian'
+                        : 'bg-obsidian-card text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {face}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Target Faces */}
+            {/* Copy To - Target Faces */}
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Copy to
             </p>

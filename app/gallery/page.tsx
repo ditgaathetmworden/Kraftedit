@@ -238,36 +238,36 @@ function FeedCard({ skin, comments }: { skin: SkinData; comments: Comment[] }) {
 
       {/* Comment bottom sheet */}
       {commentsOpen && (
-        <div className="fixed inset-0 z-50 flex items-end" onClick={() => setCommentsOpen(false)}>
+        <div className="fixed inset-0 z-[100] flex items-end pb-16" onClick={() => setCommentsOpen(false)}>
           {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/60" />
+          <div className="absolute inset-0 bg-black/70" />
 
           {/* Sheet */}
           <div
-            className="relative w-full animate-in slide-in-from-bottom-4 duration-300 rounded-t-3xl bg-obsidian-surface border-t border-border/50 max-h-[70dvh] flex flex-col"
+            className="relative w-full animate-in slide-in-from-bottom-4 duration-300 rounded-t-3xl bg-obsidian-card border-t border-border max-h-[60dvh] flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Handle */}
             <div className="flex justify-center pt-3 pb-2 shrink-0">
-              <div className="h-1 w-10 rounded-full bg-border" />
+              <div className="h-1 w-12 rounded-full bg-muted-foreground/30" />
             </div>
 
             {/* Header */}
             <div className="px-4 pb-3 border-b border-border shrink-0">
-              <h4 className="text-sm font-semibold text-foreground">
-                Comments <span className="text-muted-foreground font-normal">({localComments.length})</span>
+              <h4 className="text-base font-bold text-foreground">
+                Comments <span className="text-muted-foreground font-medium">({localComments.length})</span>
               </h4>
             </div>
 
             {/* Comments list */}
-            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
               {localComments.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-6">No comments yet. Be the first!</p>
+                <p className="text-sm text-muted-foreground text-center py-8">No comments yet. Be the first!</p>
               )}
               {localComments.map((c) => (
-                <div key={c.id} className="flex flex-col gap-0.5">
-                  <span className="text-xs font-semibold text-foreground">{c.authorName}</span>
-                  <span className="text-sm text-muted-foreground leading-relaxed">{c.content}</span>
+                <div key={c.id} className="flex flex-col gap-1">
+                  <span className="text-sm font-bold text-foreground">{c.authorName}</span>
+                  <span className="text-sm text-foreground/80 leading-relaxed">{c.content}</span>
                 </div>
               ))}
             </div>
@@ -275,21 +275,21 @@ function FeedCard({ skin, comments }: { skin: SkinData; comments: Comment[] }) {
             {/* Comment input */}
             <form
               onSubmit={handleComment}
-              className="shrink-0 flex items-center gap-3 border-t border-border px-4 py-3"
+              className="shrink-0 flex items-center gap-3 border-t border-border px-4 py-4 bg-obsidian-elevated"
             >
               <input
                 type="text"
                 value={commentInput}
                 onChange={(e) => setCommentInput(e.target.value)}
                 placeholder="Add a comment..."
-                className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+                className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!commentInput.trim()}
                 className="shrink-0 text-neon disabled:opacity-30 transition-opacity"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-5 w-5" />
               </button>
             </form>
           </div>

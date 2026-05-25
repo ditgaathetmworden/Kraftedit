@@ -62,9 +62,12 @@ export default function ProfilePage() {
             <span className="text-neon">My</span>
             <span className="text-foreground"> Profile</span>
           </h1>
-          <button className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground">
+          <Link 
+            href="/settings"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground"
+          >
             <Settings className="h-4 w-4" />
-          </button>
+          </Link>
         </div>
       </header>
 

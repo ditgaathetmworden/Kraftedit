@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { SkinViewer } from 'skinview3d'
+import { Copy } from 'lucide-react'
 import type { BodyPart, SkinFormat } from '@/types/skin'
 import { getUVMap } from '@/types/skin'
 import { cloneImageData, imageDataToDataUrl } from '@/lib/skin-utils'
@@ -384,10 +385,10 @@ export function CopyFaceSelector({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <h2 className="text-lg font-bold text-foreground">Copy sides</h2>
-        <p className="mb-4 text-sm text-muted-foreground">
-          Copy selected sides from <span className="font-semibold text-neon">{partLabel}</span> to all sides of
-        </p>
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-foreground">
+          <Copy className="h-5 w-5 text-neon" />
+          Copy sides
+        </h2>
 
         {/* 3D Preview with grid background */}
         <GridBackground className="relative mb-5 flex justify-center rounded-2xl">

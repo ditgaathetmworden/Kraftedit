@@ -94,6 +94,7 @@ export function SkinViewer3D({
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const viewerRef = useRef<SkinViewer | null>(null)
+  const animFrameRef = useRef<number | null>(null)
   const [isLoaded, setIsLoaded] = useState(false)
   const [dimensions, setDimensions] = useState({ width: width || 300, height: height || 400 })
 
@@ -187,24 +188,68 @@ export function SkinViewer3D({
     }
   }, [skinUrl])
 
-  // Move camera to center the selected body part in the viewport
+  // Animate camera smoothly to the target body part position
   useEffect(() => {
     if (!viewerRef.current || !selectedPart) return
 
     const viewer = viewerRef.current
     const pos = buildCameraPos(selectedPart, selectedFace)
-    
-    // Position camera at calculated position
-    viewer.camera.position.set(pos.x, pos.y, pos.z)
-    // Look at the center of the body part
-    viewer.controls.target.set(pos.target.x, pos.target.y, pos.target.z)
-    
-    // Set zoom for a good closeup view
-    viewer.zoom = 1.5
-    
-    viewer.controls.update()
-    // Disable auto-rotate so camera stays focused on the part
+
+    // Stop any in-progress animation
+    if (animFrameRef.current !== null) {
+      cancelAnimationFrame(animFrameRef.current)
+      animFrameRef.current = null
+    }
+
     viewer.autoRotate = false
+
+    const startCamX = viewer.camera.position.x
+    const startCamY = viewer.camera.position.y
+    const startCamZ = viewer.camera.position.z
+    const startTgtX = viewer.controls.target.x
+    const startTgtY = viewer.controls.target.y
+    const startTgtZ = viewer.controls.target.z
+    const startZoom = viewer.zoom
+
+    const DURATION = 500 // ms
+    const startTime = performance.now()
+
+    function easeInOut(t: number) {
+      return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t
+    }
+
+    function step(now: number) {
+      const raw = Math.min((now - startTime) / DURATION, 1)
+      const t = easeInOut(raw)
+
+      viewer.camera.position.set(
+        startCamX + (pos.x - startCamX) * t,
+        startCamY + (pos.y - startCamY) * t,
+        startCamZ + (pos.z - startCamZ) * t
+      )
+      viewer.controls.target.set(
+        startTgtX + (pos.target.x - startTgtX) * t,
+        startTgtY + (pos.target.y - startTgtY) * t,
+        startTgtZ + (pos.target.z - startTgtZ) * t
+      )
+      viewer.zoom = startZoom + (1.5 - startZoom) * t
+      viewer.controls.update()
+
+      if (raw < 1) {
+        animFrameRef.current = requestAnimationFrame(step)
+      } else {
+        animFrameRef.current = null
+      }
+    }
+
+    animFrameRef.current = requestAnimationFrame(step)
+
+    return () => {
+      if (animFrameRef.current !== null) {
+        cancelAnimationFrame(animFrameRef.current)
+        animFrameRef.current = null
+      }
+    }
   }, [selectedPart, selectedFace])
 
   return (

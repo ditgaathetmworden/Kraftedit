@@ -6,7 +6,6 @@ import { Copy } from 'lucide-react'
 import type { BodyPart, SkinFormat } from '@/types/skin'
 import { getUVMap } from '@/types/skin'
 import { cloneImageData, imageDataToDataUrl } from '@/lib/skin-utils'
-import { GridBackground } from '@/components/ui/grid-background'
 
 type FaceType = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom'
 
@@ -390,15 +389,15 @@ export function CopyFaceSelector({
           Copy sides
         </h2>
 
-        {/* 3D Preview with grid background */}
-        <GridBackground className="relative mb-5 flex justify-center rounded-2xl">
+        {/* 3D Preview with grey background */}
+        <div className="relative mb-5 flex justify-center rounded-2xl bg-muted">
           <FocusedPreview3D 
             skinUrl={previewUrl} 
             bodyPart={sourcePart}
             width={280} 
             height={200} 
           />
-        </GridBackground>
+        </div>
 
         {/* Mode toggle for limbs */}
         {hasOppositeLimb && (

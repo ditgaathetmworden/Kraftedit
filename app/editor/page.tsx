@@ -13,7 +13,6 @@ import { ColorPickerModal } from '@/components/editor/color-picker-modal'
 import { CopyFaceSelector } from '@/components/editor/copy-face-selector'
 import { SaveModal } from '@/components/editor/save-modal'
 import { BottomNav } from '@/components/layout/bottom-nav'
-import { GridBackground } from '@/components/ui/grid-background'
 import { 
   loadSkinFromUrl, 
   loadSkinFromFile, 
@@ -336,51 +335,49 @@ export default function EditorPage() {
         </section>
 
         {/* 3D/2D View - flex-1 to take all available space */}
-        <section className="relative min-h-0 flex-1 -my-px">
-          <GridBackground className="h-full w-full">
-            {viewMode === '3d' ? (
-              <div className="relative h-full w-full">
-                <SkinViewer3D
-                  skinUrl={skinUrl}
-                  className="h-full w-full"
-                  animation="idle"
-                  autoRotate={false}
-                  selectedPart={selectedPart}
-                  selectedFace={selectedFace}
-                  showControls={true}
-                />
-                <button
-                  onClick={() => setViewMode('2d')}
-                  className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg bg-obsidian-elevated/90 px-2 py-1.5 text-[10px] font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-obsidian-card"
-                >
-                  Edit 2D
-                </button>
-              </div>
-            ) : (
-              <div className="relative flex h-full w-full items-center justify-center p-2">
-                <PixelCanvas2D
-                  imageData={skinImageData}
-                  format={skinFormat}
-                  selectedPart={selectedPart}
-                  selectedFace={selectedFace}
-                  selectedLayer={selectedLayer}
-                  currentTool={currentTool}
-                  currentColor={currentColor}
-                  brushSize={brushSize}
-                  shadingMode={shadingMode}
-                  onPixelChange={handlePixelChange}
-                  onColorPick={setCurrentColor}
-                  className="max-h-full max-w-full rounded-xl"
-                />
-                <button
-                  onClick={() => setViewMode('3d')}
-                  className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg bg-obsidian-elevated/90 px-2 py-1.5 text-[10px] font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-obsidian-card"
-                >
-                  View 3D
-                </button>
-              </div>
-            )}
-          </GridBackground>
+        <section className="relative min-h-0 flex-1 -my-px bg-muted">
+          {viewMode === '3d' ? (
+            <div className="relative h-full w-full">
+              <SkinViewer3D
+                skinUrl={skinUrl}
+                className="h-full w-full"
+                animation="idle"
+                autoRotate={false}
+                selectedPart={selectedPart}
+                selectedFace={selectedFace}
+                showControls={true}
+              />
+              <button
+                onClick={() => setViewMode('2d')}
+                className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg bg-obsidian-elevated/90 px-2 py-1.5 text-[10px] font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-obsidian-card"
+              >
+                Edit 2D
+              </button>
+            </div>
+          ) : (
+            <div className="relative flex h-full w-full items-center justify-center p-2">
+              <PixelCanvas2D
+                imageData={skinImageData}
+                format={skinFormat}
+                selectedPart={selectedPart}
+                selectedFace={selectedFace}
+                selectedLayer={selectedLayer}
+                currentTool={currentTool}
+                currentColor={currentColor}
+                brushSize={brushSize}
+                shadingMode={shadingMode}
+                onPixelChange={handlePixelChange}
+                onColorPick={setCurrentColor}
+                className="max-h-full max-w-full rounded-xl"
+              />
+              <button
+                onClick={() => setViewMode('3d')}
+                className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg bg-obsidian-elevated/90 px-2 py-1.5 text-[10px] font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-obsidian-card"
+              >
+                View 3D
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Layer Toggle - compact */}

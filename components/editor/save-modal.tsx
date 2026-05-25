@@ -44,7 +44,7 @@ export function SaveModal({ isOpen, onClose, onSave, skinUrl, isSaving }: SaveMo
 
       {/* Bottom sheet */}
       <div
-        className="relative w-full animate-in slide-in-from-bottom-4 duration-300 rounded-t-3xl bg-obsidian-card border-t border-border max-h-[92dvh] flex flex-col"
+        className="relative w-full animate-in slide-in-from-bottom-4 ease-out duration-500 rounded-t-3xl bg-obsidian-card border-t border-border max-h-[92dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Handle */}

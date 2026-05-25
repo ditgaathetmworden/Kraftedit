@@ -160,7 +160,7 @@ export function ColorPickerModal({
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-sm animate-in slide-in-from-bottom-4 duration-300 rounded-t-3xl bg-obsidian-surface border border-border/50 p-5 sm:rounded-3xl sm:slide-in-from-bottom-0 sm:zoom-in-95"
+        className="w-full max-w-sm animate-in slide-in-from-bottom-4 ease-out duration-500 rounded-t-3xl bg-obsidian-surface border border-border/50 p-5 sm:rounded-3xl sm:slide-in-from-bottom-0 sm:zoom-in-95"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

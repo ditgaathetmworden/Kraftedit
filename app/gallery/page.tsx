@@ -247,7 +247,7 @@ function FeedCard({ skin, comments }: { skin: SkinData; comments: Comment[] }) {
 
           {/* Sheet */}
           <div
-            className="relative w-full animate-in slide-in-from-bottom-4 duration-300 rounded-t-3xl bg-obsidian-card border-t border-border max-h-[60dvh] flex flex-col shadow-2xl"
+            className="relative w-full animate-in slide-in-from-bottom-4 ease-out duration-500 rounded-t-3xl bg-obsidian-card border-t border-border max-h-[60dvh] flex flex-col shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Handle */}

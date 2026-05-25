@@ -112,15 +112,21 @@ export function PixelCanvas2D({
     const offsetX = Math.floor((canvasSize.width - displayWidth) / 2)
     const offsetY = Math.floor((canvasSize.height - displayHeight) / 2)
 
+    // Read background color from CSS variables so light mode is respected
+    const rootStyle = getComputedStyle(document.documentElement)
+    const bgColor = rootStyle.getPropertyValue('--obsidian-bg').trim() || '#0a0a0a'
+    const check1 = rootStyle.getPropertyValue('--obsidian-card').trim() || '#1a1a1a'
+    const check2 = rootStyle.getPropertyValue('--obsidian-elevated').trim() || '#252525'
+
     // Clear canvas
-    ctx.fillStyle = '#0a0a0a'
+    ctx.fillStyle = bgColor
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
     // Draw checkerboard background for transparency
     const checkSize = pixelSize / 2
     for (let y = 0; y < region.height * 2; y++) {
       for (let x = 0; x < region.width * 2; x++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? '#1a1a1a' : '#252525'
+        ctx.fillStyle = (x + y) % 2 === 0 ? check1 : check2
         ctx.fillRect(
           offsetX + x * checkSize,
           offsetY + y * checkSize,

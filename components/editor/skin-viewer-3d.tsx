@@ -76,8 +76,8 @@ function buildCameraPos(part: BodyPart, face: BodyFace): CameraPos {
   }
 }
 
-// Default Steve skin (64x64 PNG base64)
-const DEFAULT_SKIN = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFDUlEQVR4Xu2bSU8UQRSG+9c4Ei+evHtRr17c/4gbHryo4EYMShAEZBkGBBdQEJcoILgTFVBQJxp1jPu+G59v3lspO9MT7aaGMn1S6VSqXlX1e1+9qqquaWq43V1fv3dHZ6TLXZ+/fHV9/aaP09OnTruGxsY4KfTv7sPCOXX6jGtubu7OClPTM+7i4mL1e3BoOAVCo4B0G2w5CqQkCDcECABuJsS9n55x/QODXQ0wEQSIwMrKinN+hBB++OGnc+eWloLR2cX6wd/QiLuxuuqWlpe9F0RJwCe8ffceBQTi4+vXbn5+oQPA/v4Bt7yyBqAQO5/tZ6vL1NTk2fX7Dx67w8dOdnY+d+6Ss0q9B8zMLTq/A3z55u3A4KCbmJpx+w8ecW9cvBTawgQAhO07djkA9m4JefDgkds5Md3V4dPLF69cf3+/W15Z7XoOoFLFYLAhgL5+K0tLWZ/J4BAEoKmp2T2bXwg+5/yrZd0ACAgJdggQ3r95S0DXC0EcAJIE9HZuEzz5aA5I3gCzABKCYAQQPCEkC3ASgtoCxGNAOAL4DxJ+h/C5F4QEoJFAWAIYXhCCSBYwnHWt/i83+VvfA0IyQNpAHWGGABEEcUGQJMC4oSJgjgDBJPDsogQwOj1oAKAiIK0cAAEKlgRNEMIADADBAIwbOgJGXSQQwJIAOgjWA0QBMgQoJIDC1p1DAFEXSQYQpAiE/T7p8VEEZC1AFgB+r/LzgCQBIpJgLQkKbQHaJigJMJDnAmEugb0AfPzyJXCGKAvgJIAlQNMCaZKrGkQBoJKhJOAI4JSYzfYUgb7xGdcyNuH6Jqbcn/9JKC81V+sFiACEkAAB+qoSoGXICOBnQGhkzPUMj7qeIaZBNzw86oY1t+G6hwbdsHIhPD6sIeLh0mLg1LWdF+S4CYwM/n7/UdCm+WnN65qaGt3Y2Lg/YLb/0UgZ7Ozic/1ePHv2zB0/ccIb/2dnZ93Ro8dS/Z9KAiEBJAmAAJI1ALWBD0KMgD7NOg8fOeK1ePXqFde+c5c3/mfv3nPHjh/P9B+3fO6C0NXdM3J2ZGxC8UMDA15CaEvhRUICdARxU/hXAGYBhyBIm8DHDYEpCaIFYFqAOgIYM0D8DjDjBiMYISAJmH2r7O+xLZC0EAwDIBYEdQRtDwCEI0BxQj0DCAYI+BUAU4W+sUk3jAuCOgCkJIBqh/AHQJIFIBDzAqQvKk3/KgLhJDAKgEoCOAL4BECbQKMAmAWwI6AXgIEA+R0A0iygkoDdBmj3/04AMQmIvUAqTgCwCxALRCdAMAdUE1ASwBghGm2tDICKBOzaDQIQUgTMAigAxc5CaAYIlTeBIwCSBDSqC6QJgPmyaP9fCYC4Wjr1e/T8uqKQJoHRAuhfQUC0AUoC5guoTYAsQJIB4ghQBEhLgJ0C4ghQpxAgPAlRBIgmgP4OGP8SGLUF0ACQugtoJwhKgKgDqACIlwAtgUYFsJbAI4DfAVJbIOwEJAgQXxJNAtIWILsXSHMBMwREEsC1wvVAbgHUBdLi+14DigCRLBB3BDC3AL8DoC5ATQhLgPBdYNQJwuuAeCUodQHUBRBXALUA0Rv/8v9LQJIB7BnAloDYF6Bs/0+JAMoIsQBoAuBDAEuCYm0g2hZQB0BXAJEq0A1B9C5QjRHAgoBgBigJoAmwIADSCAClRUBbBJIAMQIkdYD/ACnJvOqeJQ+tAAAAAElFTkSuQmCC'
+// Default Steve skin served from /public
+const DEFAULT_SKIN = '/default-skin.png'
 
 export function SkinViewer3D({
   skinUrl,
@@ -96,33 +96,30 @@ export function SkinViewer3D({
   const viewerRef = useRef<SkinViewer | null>(null)
   const animFrameRef = useRef<number | null>(null)
   const [isLoaded, setIsLoaded] = useState(false)
-  const [dimensions, setDimensions] = useState({ width: width || 300, height: height || 400 })
+  // Start with non-zero defaults so initViewer can run immediately
+  const [dimensions, setDimensions] = useState({ width: width || 0, height: height || 0 })
 
-  // Handle dynamic sizing based on container
+  // Measure container and update dimensions
   useEffect(() => {
     if (width && height) {
       setDimensions({ width, height })
       return
     }
 
-    const updateDimensions = () => {
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect()
-        setDimensions({
-          width: Math.floor(rect.width),
-          height: Math.floor(rect.height),
-        })
+    const measure = () => {
+      if (!containerRef.current) return
+      const w = containerRef.current.offsetWidth
+      const h = containerRef.current.offsetHeight
+      if (w > 0 && h > 0) {
+        setDimensions({ width: w, height: h })
       }
     }
 
-    updateDimensions()
+    measure()
 
-    const resizeObserver = new ResizeObserver(updateDimensions)
-    if (containerRef.current) {
-      resizeObserver.observe(containerRef.current)
-    }
-
-    return () => resizeObserver.disconnect()
+    const ro = new ResizeObserver(measure)
+    if (containerRef.current) ro.observe(containerRef.current)
+    return () => ro.disconnect()
   }, [width, height])
 
   const initViewer = useCallback(() => {
@@ -146,11 +143,6 @@ export function SkinViewer3D({
       viewer.controls.enableZoom = showControls
       viewer.controls.enablePan = false
 
-      if (autoRotate) {
-        viewer.autoRotate = true
-        viewer.autoRotateSpeed = 1
-      }
-
       if (animation === 'walk') {
         viewer.animation = new WalkingAnimation()
         viewer.animation.speed = 0.6
@@ -164,7 +156,14 @@ export function SkinViewer3D({
     } catch (error) {
       console.error('Failed to initialize skin viewer:', error)
     }
-  }, [skinUrl, dimensions.width, dimensions.height, animation, autoRotate, showControls])
+  }, [skinUrl, dimensions.width, dimensions.height, animation, showControls])
+
+  // Toggle autoRotate reactively without re-creating the viewer
+  useEffect(() => {
+    if (!viewerRef.current) return
+    viewerRef.current.autoRotate = autoRotate
+    if (autoRotate) viewerRef.current.autoRotateSpeed = 1
+  }, [autoRotate, isLoaded])
 
   useEffect(() => {
     initViewer()

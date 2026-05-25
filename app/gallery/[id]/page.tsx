@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { SkinViewer3D } from '@/components/editor/skin-viewer-3d'
 import { BottomNav } from '@/components/layout/bottom-nav'
+import { GridBackground } from '@/components/ui/grid-background'
 import { getMockSkinById, getCommentsBySkinId, formatNumber, formatTimeAgo } from '@/lib/mock-data'
 import { downloadSkinPNG } from '@/lib/skin-utils'
 import { ChevronLeft, Download, Edit, Heart, Share2, User, MessageCircle, Send } from 'lucide-react'
@@ -106,14 +107,16 @@ export default function SkinDetailPage() {
         {/* Scrollable Content */}
         <div className="flex-1 overflow-auto">
           {/* 3D Viewer */}
-          <section className="relative bg-obsidian-elevated" style={{ height: '280px' }}>
-            <SkinViewer3D
-              skinUrl={skin.imageUrl}
-              className="h-full w-full"
-              animation="walk"
-              autoRotate={false}
-              showControls={true}
-            />
+          <section className="relative" style={{ height: '280px' }}>
+            <GridBackground className="h-full w-full">
+              <SkinViewer3D
+                skinUrl={skin.imageUrl}
+                className="h-full w-full"
+                animation="walk"
+                autoRotate={false}
+                showControls={true}
+              />
+            </GridBackground>
           </section>
 
           {/* Skin Info */}

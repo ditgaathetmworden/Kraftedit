@@ -6,6 +6,7 @@ import { Heart, Download, MessageCircle } from 'lucide-react'
 import type { SkinData } from '@/types/skin'
 import { formatNumber, getCommentsBySkinId } from '@/lib/mock-data'
 import { SkinViewer3D } from '@/components/editor/skin-viewer-3d'
+import { GridBackground } from '@/components/ui/grid-background'
 import { cn } from '@/lib/utils'
 
 // Default Steve skin from Minecraft textures (reliable source)
@@ -30,43 +31,40 @@ export function SkinCard({ skin, className }: SkinCardProps) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Username */}
-      <div className="flex items-center justify-between px-2.5 pt-2.5 pb-1">
-        <span className="truncate text-[11px] font-semibold text-muted-foreground">
-          @{skin.authorName ?? 'unknown'}
+      {/* Title at top */}
+      <div className="px-2.5 pt-2.5 pb-1">
+        <span className="truncate text-[11px] font-semibold text-foreground leading-none block">
+          {skin.name}
         </span>
       </div>
 
-      {/* 3D Preview */}
-      <div className="relative aspect-[3/4] overflow-hidden bg-obsidian-elevated">
-        <SkinViewer3D
-          skinUrl={skin.imageUrl ?? DEFAULT_SKIN_URL}
-          className="h-full w-full"
-          animation="walk"
-          autoRotate={hovered}
-          showControls={false}
-        />
+      {/* 3D Preview with grid background */}
+      <div className="relative aspect-[3/4] overflow-hidden">
+        <GridBackground className="h-full w-full">
+          <SkinViewer3D
+            skinUrl={skin.imageUrl ?? DEFAULT_SKIN_URL}
+            className="h-full w-full"
+            animation={hovered ? 'walk' : 'idle'}
+            autoRotate={false}
+            showControls={false}
+          />
+        </GridBackground>
       </div>
 
       {/* Stats row */}
-      <div className="flex items-center justify-between px-2.5 py-2">
-        <span className="truncate text-[11px] font-medium text-foreground leading-none">
-          {skin.name}
+      <div className="flex items-center justify-center gap-3 px-2.5 py-2">
+        <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+          <Heart className="h-3 w-3" />
+          {formatNumber(skin.likes)}
         </span>
-        <div className="flex items-center gap-2.5 shrink-0 ml-2">
-          <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
-            <Heart className="h-3 w-3" />
-            {formatNumber(skin.likes)}
-          </span>
-          <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
-            <Download className="h-3 w-3" />
-            {formatNumber(skin.downloads)}
-          </span>
-          <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
-            <MessageCircle className="h-3 w-3" />
-            {commentCount}
-          </span>
-        </div>
+        <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+          <Download className="h-3 w-3" />
+          {formatNumber(skin.downloads)}
+        </span>
+        <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+          <MessageCircle className="h-3 w-3" />
+          {commentCount}
+        </span>
       </div>
 
       {/* Hover ring */}

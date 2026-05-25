@@ -2,9 +2,9 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
-import { Settings, Plus, Heart, Download, Eye, Globe, Lock } from 'lucide-react'
+import { Settings, Plus, Eye, Globe, Lock } from 'lucide-react'
 import { BottomNav } from '@/components/layout/bottom-nav'
+import { SkinCard } from '@/components/gallery/skin-card'
 import { mockSkins } from '@/lib/mock-data'
 import { cn } from '@/lib/utils'
 
@@ -146,55 +146,7 @@ export default function ProfilePage() {
         {filteredSkins.length > 0 ? (
           <div className="grid grid-cols-2 gap-2">
             {filteredSkins.map((skin) => (
-              <Link
-                key={skin.id}
-                href={`/gallery/${skin.id}`}
-                className="group relative overflow-hidden rounded-xl border border-border bg-obsidian-card transition-all hover:border-neon/50 active:scale-[0.98]"
-              >
-                {/* Skin Preview */}
-                <div className="relative aspect-square overflow-hidden bg-obsidian-elevated">
-                  <Image
-                    src={skin.previewUrl || skin.textureData}
-                    alt={skin.name}
-                    fill
-                    className="object-cover transition-transform group-hover:scale-105"
-                  />
-                  {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent" />
-                  
-                  {/* Status Badge */}
-                  <div className="absolute right-2 top-2">
-                    {skin.published ? (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-neon/20 backdrop-blur-sm">
-                        <Globe className="h-3 w-3 text-neon" />
-                      </div>
-                    ) : (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-obsidian/60 backdrop-blur-sm">
-                        <Lock className="h-3 w-3 text-muted-foreground" />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Info */}
-                <div className="absolute bottom-0 left-0 right-0 p-2">
-                  <h3 className="truncate text-xs font-bold text-foreground">
-                    {skin.name}
-                  </h3>
-                  
-                  {/* Stats */}
-                  <div className="mt-1 flex items-center gap-3 text-[10px] text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <Heart className="h-3 w-3" />
-                      {skin.likes >= 1000 ? `${(skin.likes / 1000).toFixed(1)}k` : skin.likes}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Download className="h-3 w-3" />
-                      {skin.downloads >= 1000 ? `${(skin.downloads / 1000).toFixed(1)}k` : skin.downloads}
-                    </span>
-                  </div>
-                </div>
-              </Link>
+              <SkinCard key={skin.id} skin={skin} />
             ))}
           </div>
         ) : (

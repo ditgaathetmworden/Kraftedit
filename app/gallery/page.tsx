@@ -155,10 +155,9 @@ import type { SkinData, Comment } from '@/types/skin'
 
 function FeedCard({ skin, comments }: { skin: SkinData; comments: Comment[] }) {
   const [liked, setLiked] = useState(false)
+  const [commentsOpen, setCommentsOpen] = useState(false)
   const [commentInput, setCommentInput] = useState('')
   const [localComments, setLocalComments] = useState(comments)
-
-  function handleLike() { setLiked((v) => !v) }
 
   function handleComment(e: React.FormEvent) {
     e.preventDefault()
@@ -180,84 +179,122 @@ function FeedCard({ skin, comments }: { skin: SkinData; comments: Comment[] }) {
   }
 
   return (
-    <article className="overflow-hidden rounded-xl bg-obsidian-card mb-3">
-      {/* 3D Preview — no controls so scroll works */}
-      <Link href={`/gallery/${skin.id}`} className="block">
-        <div className="relative aspect-square overflow-hidden bg-obsidian-elevated">
-          <div className="pointer-events-none absolute inset-0 z-10" />
-          <SkinViewer3D
-            skinUrl={skin.imageUrl}
-            className="h-full w-full"
-            animation="walk"
-            autoRotate={false}
-            showControls={false}
-          />
-        </div>
-      </Link>
-
-      {/* Action bar */}
-      <div className="flex items-center gap-4 px-3 pt-3">
-        <button
-          onClick={handleLike}
-          className={cn('transition-colors', liked ? 'text-red-500' : 'text-muted-foreground hover:text-foreground')}
-        >
-          <Heart className={cn('h-5 w-5', liked && 'fill-current')} />
-        </button>
-        <button className="text-muted-foreground hover:text-foreground transition-colors">
-          <MessageCircle className="h-5 w-5" />
-        </button>
-        <button className="text-muted-foreground hover:text-foreground transition-colors">
-          <Download className="h-5 w-5" />
-        </button>
-      </div>
-
-      {/* Info */}
-      <div className="px-3 pt-2 pb-1">
-        <p className="text-xs font-semibold text-foreground">
-          {formatNumber(skin.likes + (liked ? 1 : 0))} likes
-        </p>
-        <Link href={`/gallery/${skin.id}`} className="block mt-1">
-          <span className="text-xs font-semibold text-foreground">{skin.name}</span>
-          {skin.description && (
-            <span className="ml-1.5 text-xs text-muted-foreground line-clamp-2">{skin.description}</span>
-          )}
+    <>
+      <article className="overflow-hidden rounded-xl bg-obsidian-card mb-3">
+        {/* 3D Preview */}
+        <Link href={`/gallery/${skin.id}`} className="block">
+          <div className="relative aspect-square overflow-hidden bg-obsidian-elevated">
+            <div className="pointer-events-none absolute inset-0 z-10" />
+            <SkinViewer3D
+              skinUrl={skin.imageUrl}
+              className="h-full w-full"
+              animation="walk"
+              autoRotate={false}
+              showControls={false}
+            />
+          </div>
         </Link>
-        <p className="mt-0.5 text-[10px] text-muted-foreground/60">{formatTimeAgo(skin.createdAt)}</p>
-      </div>
 
-      {/* Comments */}
-      {localComments.length > 0 && (
-        <div className="px-3 pb-1 space-y-1.5">
-          <div className="h-px bg-border" />
-          {localComments.slice(0, 3).map((c) => (
-            <div key={c.id} className="flex gap-2">
-              <span className="shrink-0 text-xs font-semibold text-foreground">{c.authorName}</span>
-              <span className="text-xs text-muted-foreground leading-relaxed">{c.content}</span>
-            </div>
-          ))}
-          {localComments.length > 3 && (
-            <Link href={`/gallery/${skin.id}`} className="block text-[10px] text-muted-foreground/60 hover:text-muted-foreground transition-colors">
-              View all {localComments.length} comments
-            </Link>
+        {/* Info block */}
+        <div className="px-4 pt-4 pb-3">
+          <Link href={`/gallery/${skin.id}`}>
+            <h3 className="text-base font-bold text-foreground leading-tight">{skin.name}</h3>
+          </Link>
+          <Link href={`/profile/${skin.authorId}`} className="mt-0.5 block text-sm text-muted-foreground hover:text-foreground transition-colors">
+            @{skin.authorName ?? 'unknown'}
+          </Link>
+          {skin.description && (
+            <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{skin.description}</p>
           )}
+
+          {/* Divider */}
+          <div className="my-3 h-px bg-border" />
+
+          {/* Stats row — icon + count inline, like the reference */}
+          <div className="flex items-center gap-5">
+            <button
+              onClick={() => setLiked((v) => !v)}
+              className={cn('flex items-center gap-1.5 transition-colors', liked ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}
+            >
+              <Heart className={cn('h-5 w-5', liked && 'fill-current')} />
+              <span className="text-sm font-medium">{formatNumber(skin.likes + (liked ? 1 : 0))}</span>
+            </button>
+
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <Download className="h-5 w-5" />
+              <span className="text-sm font-medium">{formatNumber(skin.downloads)}</span>
+            </div>
+
+            <button
+              onClick={() => setCommentsOpen(true)}
+              className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <MessageCircle className="h-5 w-5" />
+              <span className="text-sm font-medium">{localComments.length}</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      {/* Comment bottom sheet */}
+      {commentsOpen && (
+        <div className="fixed inset-0 z-50 flex items-end" onClick={() => setCommentsOpen(false)}>
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-black/60" />
+
+          {/* Sheet */}
+          <div
+            className="relative w-full animate-in slide-in-from-bottom-4 duration-300 rounded-t-3xl bg-obsidian-surface border-t border-border/50 max-h-[70dvh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Handle */}
+            <div className="flex justify-center pt-3 pb-2 shrink-0">
+              <div className="h-1 w-10 rounded-full bg-border" />
+            </div>
+
+            {/* Header */}
+            <div className="px-4 pb-3 border-b border-border shrink-0">
+              <h4 className="text-sm font-semibold text-foreground">
+                Comments <span className="text-muted-foreground font-normal">({localComments.length})</span>
+              </h4>
+            </div>
+
+            {/* Comments list */}
+            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+              {localComments.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-6">No comments yet. Be the first!</p>
+              )}
+              {localComments.map((c) => (
+                <div key={c.id} className="flex flex-col gap-0.5">
+                  <span className="text-xs font-semibold text-foreground">{c.authorName}</span>
+                  <span className="text-sm text-muted-foreground leading-relaxed">{c.content}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Comment input */}
+            <form
+              onSubmit={handleComment}
+              className="shrink-0 flex items-center gap-3 border-t border-border px-4 py-3"
+            >
+              <input
+                type="text"
+                value={commentInput}
+                onChange={(e) => setCommentInput(e.target.value)}
+                placeholder="Add a comment..."
+                className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={!commentInput.trim()}
+                className="shrink-0 text-neon disabled:opacity-30 transition-opacity"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
         </div>
       )}
-
-      {/* Comment input */}
-      <form onSubmit={handleComment} className="flex items-center gap-2 border-t border-border px-3 py-2">
-        <input
-          type="text"
-          value={commentInput}
-          onChange={(e) => setCommentInput(e.target.value)}
-          placeholder="Add a comment..."
-          className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
-        />
-        {commentInput.trim() && (
-          <button type="submit" className="shrink-0 text-neon">
-            <Send className="h-3.5 w-3.5" />
-          </button>
-        )}
-      </form>
-    </article>
+    </>
   )
 }

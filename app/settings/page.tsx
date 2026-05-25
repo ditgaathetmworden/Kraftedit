@@ -14,6 +14,7 @@ import {
   Camera
 } from 'lucide-react'
 import { BottomNav } from '@/components/layout/bottom-nav'
+import { useTheme } from '@/components/providers/theme-provider'
 import { cn } from '@/lib/utils'
 
 // Mock user data - replace with real auth context
@@ -26,10 +27,11 @@ const MOCK_USER = {
 
 export default function SettingsPage() {
   const router = useRouter()
+  const { theme, toggleTheme } = useTheme()
+  const isDark = theme === 'dark'
   const [username, setUsername] = useState(MOCK_USER.username)
   const [bio, setBio] = useState(MOCK_USER.bio)
   const [avatar, setAvatar] = useState(MOCK_USER.avatar)
-  const [darkMode, setDarkMode] = useState(true)
   const [publicProfile, setPublicProfile] = useState(true)
   const [hasChanges, setHasChanges] = useState(false)
 
@@ -165,26 +167,26 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between rounded-xl bg-obsidian-card p-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-obsidian-elevated text-muted-foreground">
-                  {darkMode ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                  {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
                 </div>
                 <div>
                   <p className="text-sm font-medium text-foreground">Dark Mode</p>
                   <p className="text-xs text-muted-foreground">
-                    {darkMode ? 'Dark theme active' : 'Light theme active'}
+                    {isDark ? 'Dark theme active' : 'Light theme active'}
                   </p>
                 </div>
               </div>
               <button
-                onClick={() => setDarkMode(!darkMode)}
+                onClick={toggleTheme}
                 className={cn(
                   'relative h-6 w-11 rounded-full transition-colors',
-                  darkMode ? 'bg-neon' : 'bg-obsidian-elevated'
+                  isDark ? 'bg-neon' : 'bg-obsidian-elevated'
                 )}
               >
                 <div
                   className={cn(
                     'absolute top-1 h-4 w-4 rounded-full bg-white transition-transform',
-                    darkMode ? 'translate-x-6' : 'translate-x-1'
+                    isDark ? 'translate-x-6' : 'translate-x-1'
                   )}
                 />
               </button>

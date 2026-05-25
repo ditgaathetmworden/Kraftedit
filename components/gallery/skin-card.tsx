@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Heart, Download } from 'lucide-react'
+import { Heart, Download, MessageCircle } from 'lucide-react'
 import type { SkinData } from '@/types/skin'
-import { formatNumber } from '@/lib/mock-data'
+import { formatNumber, getCommentsBySkinId } from '@/lib/mock-data'
 import { SkinViewer3D } from '@/components/editor/skin-viewer-3d'
 import { cn } from '@/lib/utils'
 
@@ -14,71 +14,63 @@ export const DEFAULT_SKIN_URL = 'https://textures.minecraft.net/texture/1a4af718
 interface SkinCardProps {
   skin: SkinData
   className?: string
-  showAuthor?: boolean
 }
 
-export function SkinCard({ skin, className, showAuthor = true }: SkinCardProps) {
+export function SkinCard({ skin, className }: SkinCardProps) {
   const [hovered, setHovered] = useState(false)
+  const commentCount = getCommentsBySkinId(skin.id).length
 
   return (
     <Link
       href={`/gallery/${skin.id}`}
       className={cn(
-        'skin-card group relative flex flex-col overflow-hidden rounded-xl bg-obsidian-card',
+        'group relative flex flex-col overflow-hidden rounded-xl bg-obsidian-card transition-transform duration-200 hover:scale-[1.02]',
         className
       )}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
+      {/* Username */}
+      <div className="flex items-center justify-between px-2.5 pt-2.5 pb-1">
+        <span className="truncate text-[11px] font-semibold text-muted-foreground">
+          @{skin.authorName ?? 'unknown'}
+        </span>
+      </div>
+
       {/* 3D Preview */}
-      <div className="relative aspect-square overflow-hidden bg-obsidian-elevated cyber-grid">
+      <div className="relative aspect-[3/4] overflow-hidden bg-obsidian-elevated">
         <SkinViewer3D
           skinUrl={skin.imageUrl ?? DEFAULT_SKIN_URL}
           className="h-full w-full"
-          animation="idle"
+          animation="walk"
           autoRotate={hovered}
+          showControls={false}
         />
-
-        {/* Like Button */}
-        <button
-          onClick={(e) => {
-            e.preventDefault()
-          }}
-          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-obsidian/60 text-muted-foreground backdrop-blur-sm transition-all hover:bg-obsidian hover:text-neon"
-        >
-          <Heart className="h-4 w-4" />
-        </button>
-
-        {/* HD Badge */}
-        {skin.format === '128x128' && (
-          <div className="absolute left-2 top-2 rounded bg-neon/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-neon backdrop-blur-sm">
-            HD
-          </div>
-        )}
       </div>
 
-      {/* Info */}
-      <div className="flex flex-col gap-1 p-3">
-        <h3 className="truncate text-sm font-bold uppercase tracking-wide text-foreground">
+      {/* Stats row */}
+      <div className="flex items-center justify-between px-2.5 py-2">
+        <span className="truncate text-[11px] font-medium text-foreground leading-none">
           {skin.name}
-        </h3>
-
-        <div className="flex items-center justify-between">
-          {showAuthor && skin.authorName && (
-            <span className="truncate text-xs text-muted-foreground">
-              by {skin.authorName}
-            </span>
-          )}
-
-          <div className="ml-auto flex items-center gap-1 text-xs text-neon">
+        </span>
+        <div className="flex items-center gap-2.5 shrink-0 ml-2">
+          <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+            <Heart className="h-3 w-3" />
+            {formatNumber(skin.likes)}
+          </span>
+          <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
             <Download className="h-3 w-3" />
-            <span>{formatNumber(skin.downloads)}</span>
-          </div>
+            {formatNumber(skin.downloads)}
+          </span>
+          <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+            <MessageCircle className="h-3 w-3" />
+            {commentCount}
+          </span>
         </div>
       </div>
 
-      {/* Hover Overlay */}
-      <div className="absolute inset-0 rounded-xl ring-1 ring-transparent transition-all group-hover:ring-neon/30" />
+      {/* Hover ring */}
+      <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-transparent transition-all group-hover:ring-neon/20" />
     </Link>
   )
 }

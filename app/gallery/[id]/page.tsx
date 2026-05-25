@@ -6,7 +6,6 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { SkinViewer3D } from '@/components/editor/skin-viewer-3d'
 import { BottomNav } from '@/components/layout/bottom-nav'
-import { GridBackground } from '@/components/ui/grid-background'
 import { getMockSkinById, getCommentsBySkinId, formatNumber, formatTimeAgo } from '@/lib/mock-data'
 import { downloadSkinPNG } from '@/lib/skin-utils'
 import { ChevronLeft, Download, Edit, Heart, Share2, User, MessageCircle, Send } from 'lucide-react'
@@ -17,7 +16,6 @@ export default function SkinDetailPage() {
   const router = useRouter()
   const [liked, setLiked] = useState(false)
   const [likeCount, setLikeCount] = useState(0)
-  const [activeView, setActiveView] = useState<'front' | 'back' | 'side'>('front')
   const [newComment, setNewComment] = useState('')
   const [showComments, setShowComments] = useState(false)
 
@@ -80,12 +78,6 @@ export default function SkinDetailPage() {
     setNewComment('')
   }
 
-  const viewOptions = [
-    { value: 'front', label: 'Front' },
-    { value: 'back', label: 'Back' },
-    { value: 'side', label: 'Side' },
-  ] as const
-
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background pb-16">
       {/* Header */}
@@ -114,74 +106,45 @@ export default function SkinDetailPage() {
         {/* Scrollable Content */}
         <div className="flex-1 overflow-auto">
           {/* 3D Viewer */}
-          <section className="relative h-64">
-            <GridBackground className="h-full w-full">
-              <SkinViewer3D
-                skinUrl={skin.imageUrl}
-                className="h-full w-full"
-                animation="idle"
-                autoRotate={true}
-                showControls={true}
-              />
-            </GridBackground>
+          <section className="relative bg-obsidian-elevated" style={{ height: '280px' }}>
+            <SkinViewer3D
+              skinUrl={skin.imageUrl}
+              className="h-full w-full"
+              animation="walk"
+              autoRotate={false}
+              showControls={true}
+            />
           </section>
 
-          {/* View Toggle */}
-          <section className="shrink-0 bg-obsidian-surface px-3 py-1.5">
-            <div className="flex gap-1">
-              {viewOptions.map((option) => (
-                <button
-                  key={option.value}
-                  onClick={() => setActiveView(option.value)}
-                  className={cn(
-                    'flex-1 rounded-lg py-1.5 text-[10px] font-bold uppercase tracking-wide transition-all',
-                    activeView === option.value
-                      ? 'pill-selected'
-                      : 'pill-unselected'
-                  )}
-                >
-                  {option.label}
-                </button>
-              ))}
+          {/* Skin Info */}
+          <section className="border-t border-border bg-obsidian-surface px-4 py-4">
+            {/* Title + author */}
+            <div className="mb-4">
+              <h2 className="text-base font-bold text-foreground text-balance">{skin.name}</h2>
+              <Link
+                href={`/profile/${skin.authorId}`}
+                className="mt-0.5 inline-block text-xs text-muted-foreground hover:text-neon transition-colors"
+              >
+                @{skin.authorName}
+              </Link>
+              {skin.description && (
+                <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{skin.description}</p>
+              )}
             </div>
-          </section>
-
-          {/* Skin Info Card */}
-          <section className="shrink-0 border-t border-border bg-obsidian-surface p-3">
-            {/* Title and Creator */}
-            <div className="mb-3">
-              <h2 className="text-lg font-bold text-foreground">{skin.name}</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">{skin.description}</p>
-            </div>
-
-            {/* Creator */}
-            <Link 
-              href={`/profile/${skin.authorId}`}
-              className="mb-3 flex items-center gap-2 rounded-lg bg-obsidian-card p-2 transition-colors hover:bg-obsidian-elevated"
-            >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-obsidian-elevated">
-                <User className="h-4 w-4 text-muted-foreground" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="truncate text-sm font-medium text-foreground">{skin.authorName}</p>
-                <p className="text-[10px] text-muted-foreground">View profile</p>
-              </div>
-              <ChevronLeft className="h-4 w-4 rotate-180 text-muted-foreground" />
-            </Link>
 
             {/* Stats */}
-            <div className="mb-3 grid grid-cols-3 gap-2">
-              <div className="rounded-lg bg-obsidian-card p-2 text-center">
-                <div className="text-sm font-bold text-neon">{formatNumber(likeCount || skin.likes)}</div>
-                <div className="text-[10px] text-muted-foreground">Likes</div>
+            <div className="mb-4 flex items-center gap-4 border-t border-border pt-3">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Heart className="h-3.5 w-3.5" />
+                <span className="font-semibold text-foreground">{formatNumber(likeCount || skin.likes)}</span>
               </div>
-              <div className="rounded-lg bg-obsidian-card p-2 text-center">
-                <div className="text-sm font-bold text-neon">{formatNumber(skin.downloads)}</div>
-                <div className="text-[10px] text-muted-foreground">Downloads</div>
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Download className="h-3.5 w-3.5" />
+                <span className="font-semibold text-foreground">{formatNumber(skin.downloads)}</span>
               </div>
-              <div className="rounded-lg bg-obsidian-card p-2 text-center">
-                <div className="text-sm font-bold text-neon">{comments.length}</div>
-                <div className="text-[10px] text-muted-foreground">Comments</div>
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span className="font-semibold text-foreground">{comments.length}</span>
               </div>
             </div>
 
@@ -190,27 +153,27 @@ export default function SkinDetailPage() {
               <button
                 onClick={handleLike}
                 className={cn(
-                  'flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-all',
+                  'flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-all',
                   liked
                     ? 'bg-neon text-obsidian'
                     : 'bg-obsidian-card text-muted-foreground hover:bg-obsidian-elevated hover:text-foreground'
                 )}
               >
-                <Heart className={cn('h-4 w-4', liked && 'fill-current')} />
+                <Heart className={cn('h-3.5 w-3.5', liked && 'fill-current')} />
                 {liked ? 'Liked' : 'Like'}
               </button>
               <button
                 onClick={handleDownload}
-                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-obsidian-card text-sm font-semibold text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground"
+                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-obsidian-card text-xs font-semibold text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground"
               >
-                <Download className="h-4 w-4" />
+                <Download className="h-3.5 w-3.5" />
                 Download
               </button>
               <button
                 onClick={handleEditSkin}
-                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-neon text-sm font-bold text-obsidian transition-colors hover:bg-neon/90"
+                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-neon text-xs font-bold text-obsidian transition-colors hover:bg-neon/90"
               >
-                <Edit className="h-4 w-4" />
+                <Edit className="h-3.5 w-3.5" />
                 Edit
               </button>
             </div>

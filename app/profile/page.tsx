@@ -116,10 +116,10 @@ export default function ProfilePage() {
                 key={value}
                 onClick={() => setFilterBy(value)}
                 className={cn(
-                  'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold uppercase tracking-wide transition-all',
+                  'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-bold uppercase tracking-wide transition-all',
                   filterBy === value
-                    ? 'bg-obsidian-elevated text-neon'
-                    : 'bg-obsidian-card text-muted-foreground hover:text-foreground'
+                    ? 'pill-selected'
+                    : 'pill-unselected'
                 )}
               >
                 <Icon className="h-3.5 w-3.5" />

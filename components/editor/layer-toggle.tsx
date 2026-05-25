@@ -21,8 +21,8 @@ export function LayerToggle({
         className={cn(
           'flex-1 rounded-lg py-2.5 text-xs font-bold uppercase tracking-wider transition-all',
           selectedLayer === 'base'
-            ? 'bg-obsidian-elevated text-neon'
-            : 'text-muted-foreground hover:text-foreground'
+            ? 'pill-selected'
+            : 'pill-unselected'
         )}
       >
         Base Layer
@@ -32,8 +32,8 @@ export function LayerToggle({
         className={cn(
           'flex-1 rounded-lg py-2.5 text-xs font-bold uppercase tracking-wider transition-all',
           selectedLayer === 'outer'
-            ? 'bg-obsidian-elevated text-neon'
-            : 'text-muted-foreground hover:text-foreground'
+            ? 'pill-selected'
+            : 'pill-unselected'
         )}
       >
         Outer Layer

@@ -65,10 +65,10 @@ export function BodyPartSelector({
             key={face}
             onClick={() => onFaceChange(face)}
             className={cn(
-              'flex-1 rounded-lg py-1.5 text-[10px] font-semibold uppercase tracking-wide transition-all',
+              'flex-1 rounded-lg py-1.5 text-[10px] font-bold uppercase tracking-wide transition-all',
               selectedFace === face
-                ? 'bg-obsidian-elevated text-neon neon-glow-sm'
-                : 'bg-obsidian-card text-muted-foreground hover:bg-obsidian-elevated hover:text-foreground'
+                ? 'pill-selected'
+                : 'pill-unselected'
             )}
           >
             {face}

@@ -211,6 +211,23 @@
   color: var(--obsidian-bg);
 }
 
+/* Pill Button Selected State - Centralized for consistency */
+.pill-selected {
+  background: var(--neon-green) !important;
+  color: var(--obsidian-bg) !important;
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+}
+
+.pill-unselected {
+  background: var(--obsidian-card) !important;
+  color: var(--muted-foreground) !important;
+}
+
+.pill-unselected:hover {
+  background: var(--obsidian-elevated) !important;
+  color: var(--foreground) !important;
+}
+
 /* Color Swatch */
 .color-swatch {
   border: 2px solid transparent;

@@ -17,7 +17,7 @@ export default function GalleryPage() {
   const filteredAndSortedSkins = useMemo(() => {
     let result = mockSkins.filter((skin) =>
       skin.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      skin.creator.toLowerCase().includes(searchQuery.toLowerCase())
+      (skin.authorName?.toLowerCase() || '').includes(searchQuery.toLowerCase())
     )
 
     if (sortBy === 'newest') {
@@ -70,10 +70,10 @@ export default function GalleryPage() {
               key={value}
               onClick={() => setSortBy(value)}
               className={cn(
-                'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold uppercase tracking-wide transition-all',
+                'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-bold uppercase tracking-wide transition-all',
                 sortBy === value
-                  ? 'bg-obsidian-elevated text-neon'
-                  : 'bg-obsidian-card text-muted-foreground hover:text-foreground'
+                  ? 'pill-selected'
+                  : 'pill-unselected'
               )}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -95,12 +95,14 @@ export default function GalleryPage() {
               >
                 {/* Skin Preview */}
                 <div className="relative aspect-square overflow-hidden bg-obsidian-elevated">
-                  <Image
-                    src={skin.previewUrl || skin.textureData}
-                    alt={skin.name}
-                    fill
-                    className="object-cover transition-transform group-hover:scale-105"
-                  />
+                  {skin.imageUrl && (
+                    <Image
+                      src={skin.thumbnailUrl || skin.imageUrl}
+                      alt={skin.name}
+                      fill
+                      className="object-cover transition-transform group-hover:scale-105"
+                    />
+                  )}
                   {/* Gradient Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent" />
                 </div>
@@ -111,7 +113,7 @@ export default function GalleryPage() {
                     {skin.name}
                   </h3>
                   <p className="truncate text-[10px] text-muted-foreground">
-                    by {skin.creator}
+                    by {skin.authorName || 'Unknown'}
                   </p>
                   
                   {/* Stats */}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { SkinViewer, WalkingAnimation, IdleAnimation } from 'skinview3d'
-import type { BodyPart, SkinFace } from '@/types/skin'
+import type { BodyPart, BodyFace } from '@/types/skin'
 import { cn } from '@/lib/utils'
 
 interface SkinViewer3DProps {
@@ -13,7 +13,7 @@ interface SkinViewer3DProps {
   animation?: 'walk' | 'idle' | 'none'
   autoRotate?: boolean
   selectedPart?: BodyPart | null
-  selectedFace?: SkinFace
+  selectedFace?: BodyFace
   onPartClick?: (part: BodyPart) => void
   showControls?: boolean
 }
@@ -51,7 +51,7 @@ const PART_CONFIG: Record<BodyPart, { y: number; x: number; dist: number }> = {
  * Camera is positioned at `dist` units away from the part center,
  * looking directly at the part center (target).
  */
-function buildCameraPos(part: BodyPart, face: SkinFace): CameraPos {
+function buildCameraPos(part: BodyPart, face: BodyFace): CameraPos {
   const { y: py, x: px, dist } = PART_CONFIG[part]
   // Target is exactly the center of the body part
   const target = { x: px, y: py, z: 0 }
@@ -82,8 +82,8 @@ const DEFAULT_SKIN = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYA
 export function SkinViewer3D({
   skinUrl,
   className,
-  width = 300,
-  height = 400,
+  width,
+  height,
   animation = 'walk',
   autoRotate = true,
   selectedPart,
@@ -91,12 +91,41 @@ export function SkinViewer3D({
   onPartClick,
   showControls = true,
 }: SkinViewer3DProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const viewerRef = useRef<SkinViewer | null>(null)
   const [isLoaded, setIsLoaded] = useState(false)
+  const [dimensions, setDimensions] = useState({ width: width || 300, height: height || 400 })
+
+  // Handle dynamic sizing based on container
+  useEffect(() => {
+    if (width && height) {
+      setDimensions({ width, height })
+      return
+    }
+
+    const updateDimensions = () => {
+      if (containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect()
+        setDimensions({
+          width: Math.floor(rect.width),
+          height: Math.floor(rect.height),
+        })
+      }
+    }
+
+    updateDimensions()
+
+    const resizeObserver = new ResizeObserver(updateDimensions)
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current)
+    }
+
+    return () => resizeObserver.disconnect()
+  }, [width, height])
 
   const initViewer = useCallback(() => {
-    if (!canvasRef.current) return
+    if (!canvasRef.current || dimensions.width === 0 || dimensions.height === 0) return
 
     if (viewerRef.current) {
       viewerRef.current.dispose()
@@ -105,8 +134,8 @@ export function SkinViewer3D({
     try {
       const viewer = new SkinViewer({
         canvas: canvasRef.current,
-        width,
-        height,
+        width: dimensions.width,
+        height: dimensions.height,
         skin: skinUrl || DEFAULT_SKIN,
       })
 
@@ -134,7 +163,7 @@ export function SkinViewer3D({
     } catch (error) {
       console.error('Failed to initialize skin viewer:', error)
     }
-  }, [skinUrl, width, height, animation, autoRotate, showControls])
+  }, [skinUrl, dimensions.width, dimensions.height, animation, autoRotate, showControls])
 
   useEffect(() => {
     initViewer()
@@ -142,6 +171,14 @@ export function SkinViewer3D({
       viewerRef.current?.dispose()
     }
   }, [initViewer])
+
+  // Update viewer size when dimensions change
+  useEffect(() => {
+    if (viewerRef.current && dimensions.width > 0 && dimensions.height > 0) {
+      viewerRef.current.width = dimensions.width
+      viewerRef.current.height = dimensions.height
+    }
+  }, [dimensions])
 
   // Update skin texture when URL changes without re-initialising
   useEffect(() => {
@@ -171,7 +208,7 @@ export function SkinViewer3D({
   }, [selectedPart, selectedFace])
 
   return (
-    <div className={cn('relative', className)}>
+    <div ref={containerRef} className={cn('relative', className)}>
       {!isLoaded && (
         <div className="absolute inset-0 flex items-center justify-center bg-obsidian-card">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-neon border-t-transparent" />
@@ -179,8 +216,7 @@ export function SkinViewer3D({
       )}
       <canvas
         ref={canvasRef}
-        className="block"
-        style={{ width, height }}
+        className="block h-full w-full"
       />
     </div>
   )

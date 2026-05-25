@@ -337,13 +337,12 @@ export default function EditorPage() {
 
         {/* 3D/2D View - flex-1 to take all available space */}
         <section className="relative min-h-0 flex-1 -my-px">
-          <GridBackground className="flex h-full w-full items-center justify-center">
+          <GridBackground className="h-full w-full">
             {viewMode === '3d' ? (
-              <div className="relative flex h-full w-full max-w-sm items-center justify-center">
+              <div className="relative h-full w-full">
                 <SkinViewer3D
                   skinUrl={skinUrl}
-                  width={Math.min(320, typeof window !== 'undefined' ? window.innerWidth - 32 : 320)}
-                  height={typeof window !== 'undefined' ? window.innerHeight - 360 : 400}
+                  className="h-full w-full"
                   animation="idle"
                   autoRotate={false}
                   selectedPart={selectedPart}
@@ -358,7 +357,7 @@ export default function EditorPage() {
                 </button>
               </div>
             ) : (
-              <div className="relative flex h-full w-full max-w-sm items-center justify-center p-2">
+              <div className="relative flex h-full w-full items-center justify-center p-2">
                 <PixelCanvas2D
                   imageData={skinImageData}
                   format={skinFormat}

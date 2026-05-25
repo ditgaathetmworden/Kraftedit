@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
-import { Settings, Plus, Eye, Globe, Lock } from 'lucide-react'
+import Image from 'next/image'
+import { Settings, Plus, Eye, Globe, Lock, Download, Heart } from 'lucide-react'
 import { BottomNav } from '@/components/layout/bottom-nav'
 import { SkinCard } from '@/components/gallery/skin-card'
 import { mockSkins } from '@/lib/mock-data'

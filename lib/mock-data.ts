@@ -1,4 +1,4 @@
-import type { SkinData, UserProfile } from '@/types/skin'
+import type { SkinData, UserProfile, Comment } from '@/types/skin'
 
 // Sample skin URLs (using placeholder minecraft skin images)
 // In production, these would be real uploaded skins
@@ -108,6 +108,7 @@ export const mockUsers: UserProfile[] = [
     skinsCreated: 124,
     totalDownloads: 85200,
     followers: 12400,
+    following: 234,
     createdAt: new Date('2014-06-15'),
   },
   {
@@ -118,6 +119,7 @@ export const mockUsers: UserProfile[] = [
     skinsCreated: 67,
     totalDownloads: 42000,
     followers: 5600,
+    following: 89,
     createdAt: new Date('2018-03-22'),
   },
   {
@@ -128,7 +130,67 @@ export const mockUsers: UserProfile[] = [
     skinsCreated: 89,
     totalDownloads: 67500,
     followers: 8900,
+    following: 156,
     createdAt: new Date('2016-11-08'),
+  },
+  {
+    id: 'user-4',
+    username: 'DragonForge',
+    displayName: 'Dragon Forge',
+    bio: 'Epic fantasy skins with incredible detail.',
+    skinsCreated: 156,
+    totalDownloads: 120000,
+    followers: 15600,
+    following: 78,
+    createdAt: new Date('2015-04-20'),
+  },
+]
+
+export const mockComments: Comment[] = [
+  {
+    id: 'comment-1',
+    skinId: 'skin-1',
+    authorId: 'user-2',
+    authorName: 'PixelMaster',
+    content: 'This is amazing! Love the neon details on the armor.',
+    likes: 24,
+    createdAt: new Date('2024-03-16'),
+  },
+  {
+    id: 'comment-2',
+    skinId: 'skin-1',
+    authorId: 'user-3',
+    authorName: 'ShadowCraft',
+    content: 'How did you get that glow effect? Incredible work!',
+    likes: 18,
+    createdAt: new Date('2024-03-16'),
+  },
+  {
+    id: 'comment-3',
+    skinId: 'skin-1',
+    authorId: 'user-4',
+    authorName: 'DragonForge',
+    content: 'The shading technique here is next level.',
+    likes: 12,
+    createdAt: new Date('2024-03-17'),
+  },
+  {
+    id: 'comment-4',
+    skinId: 'skin-5',
+    authorId: 'user-1',
+    authorName: 'AETHER_BLADE',
+    content: 'Clean design! The stealth look is perfect.',
+    likes: 31,
+    createdAt: new Date('2024-03-02'),
+  },
+  {
+    id: 'comment-5',
+    skinId: 'skin-6',
+    authorId: 'user-2',
+    authorName: 'PixelMaster',
+    content: 'This dragon armor is insane! Great texturing.',
+    likes: 45,
+    createdAt: new Date('2024-03-01'),
   },
 ]
 
@@ -161,4 +223,21 @@ export function formatNumber(num: number): string {
     return (num / 1000).toFixed(1) + 'K'
   }
   return num.toString()
+}
+
+export function getCommentsBySkinId(skinId: string): Comment[] {
+  return mockComments.filter(comment => comment.skinId === skinId)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+}
+
+export function formatTimeAgo(date: Date): string {
+  const now = new Date()
+  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000)
+  
+  if (diffInSeconds < 60) return 'just now'
+  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`
+  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`
+  if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`
+  if (diffInSeconds < 2592000) return `${Math.floor(diffInSeconds / 604800)}w ago`
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }

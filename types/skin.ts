@@ -57,6 +57,30 @@ export interface UserProfile {
   skinsCreated: number
   totalDownloads: number
   followers: number
+  following: number
+  createdAt: Date
+}
+
+export interface Comment {
+  id: string
+  skinId: string
+  authorId: string
+  authorName: string
+  authorAvatar?: string
+  content: string
+  likes: number
+  createdAt: Date
+}
+
+export interface Follow {
+  followerId: string
+  followingId: string
+  createdAt: Date
+}
+
+export interface Like {
+  userId: string
+  skinId: string
   createdAt: Date
 }
 

@@ -1,25 +1,36 @@
 'use client'
 
-import { use, useMemo } from 'react'
+import { use, useMemo, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Heart, Download, Eye, Share2, UserPlus, UserMinus } from 'lucide-react'
+import { ArrowLeft, Heart, Download, Eye, Share2, UserPlus, UserCheck } from 'lucide-react'
 import { BottomNav } from '@/components/layout/bottom-nav'
-import { mockSkins, getMockUserById, getMockSkinsByAuthor, formatNumber } from '@/lib/mock-data'
+import { getMockUserById, getMockSkinsByAuthor, formatNumber } from '@/lib/mock-data'
 import { cn } from '@/lib/utils'
 
 export default function UserProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const router = useRouter()
+  const [isFollowing, setIsFollowing] = useState(false)
+  const [followerCount, setFollowerCount] = useState(0)
   
   // In a real app, this would fetch from API
   const user = getMockUserById(id)
   const userSkins = useMemo(() => getMockSkinsByAuthor(id), [id])
   
-  // Mock follow state - in real app, this would come from auth context
-  const isFollowing = false
-  const isOwnProfile = false // Check against logged-in user
+  // Initialize follower count
+  useState(() => {
+    if (user) setFollowerCount(user.followers)
+  })
+  
+  // Mock: check if this is the logged-in user's own profile
+  const isOwnProfile = false
+
+  const handleFollow = () => {
+    setIsFollowing(!isFollowing)
+    setFollowerCount(prev => isFollowing ? prev - 1 : prev + 1)
+  }
 
   if (!user) {
     return (
@@ -48,8 +59,7 @@ export default function UserProfilePage({ params }: { params: Promise<{ id: stri
             <ArrowLeft className="h-4 w-4" />
           </button>
           <h1 className="text-xs font-bold uppercase tracking-widest">
-            <span className="text-neon">User</span>
-            <span className="text-foreground"> Profile</span>
+            <span className="text-neon">@{user.username}</span>
           </h1>
           <button className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground">
             <Share2 className="h-4 w-4" />
@@ -59,7 +69,7 @@ export default function UserProfilePage({ params }: { params: Promise<{ id: stri
 
       {/* Profile Card */}
       <section className="shrink-0 border-b border-border bg-obsidian-surface px-4 py-4">
-        <div className="flex items-center gap-4">
+        <div className="flex items-start gap-4">
           {/* Avatar */}
           <div className="relative">
             <div className="h-16 w-16 overflow-hidden rounded-full border-2 border-neon/50 bg-obsidian-elevated">
@@ -79,55 +89,69 @@ export default function UserProfilePage({ params }: { params: Promise<{ id: stri
             </div>
           </div>
 
-          {/* Info */}
+          {/* Info and Stats */}
           <div className="flex-1">
             <h2 className="text-base font-bold text-foreground">{user.displayName || user.username}</h2>
-            <p className="text-xs text-muted-foreground">@{user.username}</p>
-            <div className="mt-1 flex items-center gap-4 text-[10px] text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Eye className="h-3 w-3" />
-                {formatNumber(user.skinsCreated)} skins
-              </span>
-              <span className="flex items-center gap-1">
-                <Download className="h-3 w-3" />
-                {formatNumber(user.totalDownloads)}
-              </span>
-              <span className="flex items-center gap-1">
-                <Heart className="h-3 w-3" />
-                {formatNumber(user.followers)}
-              </span>
+            
+            {/* Stats Row */}
+            <div className="mt-2 flex items-center gap-4">
+              <div className="text-center">
+                <div className="text-sm font-bold text-foreground">{user.skinsCreated}</div>
+                <div className="text-[10px] text-muted-foreground">Skins</div>
+              </div>
+              <div className="text-center">
+                <div className="text-sm font-bold text-foreground">{formatNumber(followerCount || user.followers)}</div>
+                <div className="text-[10px] text-muted-foreground">Followers</div>
+              </div>
+              <div className="text-center">
+                <div className="text-sm font-bold text-foreground">{formatNumber(user.following)}</div>
+                <div className="text-[10px] text-muted-foreground">Following</div>
+              </div>
             </div>
           </div>
-
-          {/* Follow Button */}
-          {!isOwnProfile && (
-            <button
-              className={cn(
-                'flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-bold uppercase tracking-wide transition-all',
-                isFollowing
-                  ? 'bg-obsidian-elevated text-foreground hover:bg-destructive hover:text-destructive-foreground'
-                  : 'bg-neon text-obsidian hover:bg-neon-bright'
-              )}
-            >
-              {isFollowing ? (
-                <>
-                  <UserMinus className="h-3.5 w-3.5" />
-                  Following
-                </>
-              ) : (
-                <>
-                  <UserPlus className="h-3.5 w-3.5" />
-                  Follow
-                </>
-              )}
-            </button>
-          )}
         </div>
 
         {/* Bio */}
         {user.bio && (
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{user.bio}</p>
         )}
+
+        {/* Follow Button (only show if not own profile) */}
+        {!isOwnProfile && (
+          <button
+            onClick={handleFollow}
+            className={cn(
+              'mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg text-xs font-bold uppercase tracking-wide transition-all',
+              isFollowing
+                ? 'bg-obsidian-card text-foreground hover:bg-destructive hover:text-destructive-foreground'
+                : 'bg-neon text-obsidian hover:bg-neon-bright'
+            )}
+          >
+            {isFollowing ? (
+              <>
+                <UserCheck className="h-4 w-4" />
+                Following
+              </>
+            ) : (
+              <>
+                <UserPlus className="h-4 w-4" />
+                Follow
+              </>
+            )}
+          </button>
+        )}
+
+        {/* Total Stats */}
+        <div className="mt-3 flex gap-4 text-[10px] text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <Download className="h-3 w-3" />
+            {formatNumber(user.totalDownloads)} total downloads
+          </span>
+          <span className="flex items-center gap-1">
+            <Eye className="h-3 w-3" />
+            Joined {user.createdAt.getFullYear()}
+          </span>
+        </div>
       </section>
 
       {/* Section Header */}

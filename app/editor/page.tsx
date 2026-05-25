@@ -210,7 +210,7 @@ export default function EditorPage() {
     [skinImageData, selectedLayer, pushHistory, setSkinImageData, setSkinUrl]
   )
 
-  const handleSave = async (name: string, isPublic: boolean) => {
+  const handleSave = async (name: string, description: string, isPublic: boolean) => {
     setIsSaving(true)
     
     // Simulate saving to profile (in real app, this would be an API call)
@@ -417,6 +417,7 @@ export default function EditorPage() {
         isOpen={showSaveModal}
         onClose={() => setShowSaveModal(false)}
         onSave={handleSave}
+        skinUrl={skinUrl}
         isSaving={isSaving}
       />
 

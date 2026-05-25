@@ -1,124 +1,174 @@
 'use client'
 
 import { useState } from 'react'
-import { X, Save, Globe, Lock } from 'lucide-react'
+import { X, Globe, Lock, Heart, Download, MessageCircle } from 'lucide-react'
+import { SkinViewer3D } from '@/components/editor/skin-viewer-3d'
 import { cn } from '@/lib/utils'
 
 interface SaveModalProps {
   isOpen: boolean
   onClose: () => void
-  onSave: (name: string, isPublic: boolean) => void
+  onSave: (name: string, description: string, isPublic: boolean) => void
+  skinUrl?: string
   isSaving?: boolean
 }
 
-export function SaveModal({ isOpen, onClose, onSave, isSaving }: SaveModalProps) {
+export function SaveModal({ isOpen, onClose, onSave, skinUrl, isSaving }: SaveModalProps) {
   const [name, setName] = useState('')
-  const [isPublic, setIsPublic] = useState(false)
+  const [description, setDescription] = useState('')
+  const [isPublic, setIsPublic] = useState(true)
 
   if (!isOpen) return null
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (name.trim()) {
-      onSave(name.trim(), isPublic)
+      onSave(name.trim(), description.trim(), isPublic)
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-end" onClick={onClose}>
       {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-obsidian/90 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      
-      {/* Modal */}
-      <div className="relative w-full max-w-sm rounded-2xl border border-border bg-obsidian-surface p-5">
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground"
-        >
-          <X className="h-4 w-4" />
-        </button>
+      <div className="absolute inset-0 bg-black/70" />
 
-        {/* Header */}
-        <div className="mb-5 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-neon/10">
-            <Save className="h-6 w-6 text-neon" />
-          </div>
-          <h2 className="text-lg font-bold text-foreground">Save Skin</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Give your creation a name
-          </p>
+      {/* Bottom sheet */}
+      <div
+        className="relative w-full animate-in slide-in-from-bottom-4 duration-300 rounded-t-3xl bg-obsidian-card border-t border-border max-h-[92dvh] flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Handle */}
+        <div className="flex justify-center pt-3 pb-1 shrink-0">
+          <div className="h-1 w-12 rounded-full bg-muted-foreground/30" />
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Name Input */}
-          <div>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Enter skin name..."
-              className="h-12 w-full rounded-xl border border-border bg-obsidian-card px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-neon focus:outline-none"
-              autoFocus
-            />
-          </div>
-
-          {/* Visibility Toggle */}
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setIsPublic(false)}
-              className={cn(
-                'flex flex-1 items-center justify-center gap-2 rounded-xl py-3 text-xs font-medium transition-all',
-                !isPublic
-                  ? 'bg-obsidian-elevated text-foreground ring-1 ring-neon'
-                  : 'bg-obsidian-card text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <Lock className="h-4 w-4" />
-              Private
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsPublic(true)}
-              className={cn(
-                'flex flex-1 items-center justify-center gap-2 rounded-xl py-3 text-xs font-medium transition-all',
-                isPublic
-                  ? 'bg-obsidian-elevated text-foreground ring-1 ring-neon'
-                  : 'bg-obsidian-card text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <Globe className="h-4 w-4" />
-              Public
-            </button>
-          </div>
-
-          {isPublic && (
-            <p className="text-center text-[10px] text-muted-foreground">
-              Public skins will appear in the community gallery
-            </p>
-          )}
-
-          {/* Submit Button */}
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-3 shrink-0">
+          <h2 className="text-base font-bold text-foreground">Publish skin</h2>
           <button
-            type="submit"
-            disabled={!name.trim() || isSaving}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon font-bold tracking-wide text-obsidian transition-all hover:bg-neon-bright disabled:opacity-50"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground"
           >
-            {isSaving ? (
-              <div className="h-5 w-5 animate-spin rounded-full border-2 border-obsidian border-t-transparent" />
-            ) : (
-              <>
-                <Save className="h-4 w-4" />
-                Save to Profile
-              </>
-            )}
+            <X className="h-4 w-4" />
           </button>
-        </form>
+        </div>
+
+        {/* Scrollable content */}
+        <div className="flex-1 overflow-y-auto">
+          <form onSubmit={handleSubmit} className="px-4 pb-6 space-y-5">
+
+            {/* Visibility toggle — prominent at the top */}
+            <div className="flex gap-2 rounded-xl bg-obsidian-elevated p-1">
+              <button
+                type="button"
+                onClick={() => setIsPublic(true)}
+                className={cn(
+                  'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all',
+                  isPublic
+                    ? 'bg-neon text-obsidian shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <Globe className="h-4 w-4" />
+                Public
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsPublic(false)}
+                className={cn(
+                  'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all',
+                  !isPublic
+                    ? 'bg-obsidian-surface text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <Lock className="h-4 w-4" />
+                Private
+              </button>
+            </div>
+
+            {/* Inputs */}
+            <div className="space-y-3">
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Skin name..."
+                className="h-12 w-full rounded-xl border border-border bg-obsidian-elevated px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-neon focus:outline-none"
+                autoFocus
+              />
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Add a description (optional)..."
+                rows={3}
+                className="w-full resize-none rounded-xl border border-border bg-obsidian-elevated px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-neon focus:outline-none leading-relaxed"
+              />
+            </div>
+
+            {/* Post preview */}
+            {name.trim() && (
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground mb-2">Preview</p>
+                <div className="rounded-xl bg-obsidian-surface overflow-hidden border border-border">
+                  {/* 3D Preview */}
+                  <div
+                    className="relative aspect-square w-full overflow-hidden"
+                    style={{ backgroundImage: 'url(/minecraft-background.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+                  >
+                    <div className="pointer-events-none absolute inset-0 z-10" />
+                    {skinUrl && (
+                      <SkinViewer3D
+                        skinUrl={skinUrl}
+                        className="h-full w-full"
+                        animation="walk"
+                        autoRotate={false}
+                        showControls={false}
+                      />
+                    )}
+                  </div>
+
+                  {/* Info */}
+                  <div className="px-4 pt-4 pb-3">
+                    <h3 className="text-base font-bold text-foreground leading-tight">{name}</h3>
+                    <p className="mt-0.5 text-sm text-muted-foreground">@YourUsername</p>
+                    {description && (
+                      <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{description}</p>
+                    )}
+                    <div className="my-3 h-px bg-border" />
+                    <div className="flex items-center gap-5 text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
+                        <Heart className="h-5 w-5" />
+                        <span className="text-sm font-medium">0</span>
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Download className="h-5 w-5" />
+                        <span className="text-sm font-medium">0</span>
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <MessageCircle className="h-5 w-5" />
+                        <span className="text-sm font-medium">0</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={!name.trim() || isSaving}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon font-bold tracking-wide text-obsidian transition-all hover:bg-neon-bright disabled:opacity-50"
+            >
+              {isSaving ? (
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-obsidian border-t-transparent" />
+              ) : (
+                isPublic ? 'Publish to gallery' : 'Save to profile'
+              )}
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   )

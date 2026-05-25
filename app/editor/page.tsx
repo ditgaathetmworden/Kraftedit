@@ -335,7 +335,10 @@ export default function EditorPage() {
         </section>
 
         {/* 3D/2D View - flex-1 to take all available space */}
-        <section className="relative min-h-0 flex-1 -my-px bg-obsidian-elevated">
+        <section 
+          className="relative min-h-0 flex-1 -my-px"
+          style={{ backgroundImage: 'url(/minecraft-background.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+        >
           {viewMode === '3d' ? (
             <div className="relative h-full w-full">
               <SkinViewer3D

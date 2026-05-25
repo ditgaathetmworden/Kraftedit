@@ -106,7 +106,10 @@ export default function SkinDetailPage() {
         {/* Scrollable Content */}
         <div className="flex-1 overflow-auto">
           {/* 3D Viewer */}
-          <section className="relative bg-obsidian-elevated" style={{ height: '280px' }}>
+          <section 
+            className="relative"
+            style={{ height: '280px', backgroundImage: 'url(/minecraft-background.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+          >
             <SkinViewer3D
               skinUrl={skin.imageUrl}
               className="h-full w-full"

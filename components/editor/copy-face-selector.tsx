@@ -389,8 +389,11 @@ export function CopyFaceSelector({
           Copy sides
         </h2>
 
-        {/* 3D Preview with obsidian-elevated background */}
-        <div className="relative mb-5 flex justify-center rounded-2xl bg-obsidian-elevated">
+        {/* 3D Preview with Minecraft background */}
+        <div 
+          className="relative mb-5 flex justify-center rounded-2xl"
+          style={{ backgroundImage: 'url(/minecraft-background.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+        >
           <FocusedPreview3D 
             skinUrl={previewUrl} 
             bodyPart={sourcePart}

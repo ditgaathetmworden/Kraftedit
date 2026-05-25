@@ -183,7 +183,10 @@ function FeedCard({ skin, comments }: { skin: SkinData; comments: Comment[] }) {
       <article className="overflow-hidden rounded-xl bg-obsidian-card mb-3">
         {/* 3D Preview */}
         <Link href={`/gallery/${skin.id}`} className="block">
-          <div className="relative aspect-square overflow-hidden bg-obsidian-elevated">
+          <div 
+            className="relative aspect-square overflow-hidden"
+            style={{ backgroundImage: 'url(/minecraft-background.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+          >
             <div className="pointer-events-none absolute inset-0 z-10" />
             <SkinViewer3D
               skinUrl={skin.imageUrl}

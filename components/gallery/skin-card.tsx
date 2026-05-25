@@ -33,8 +33,11 @@ export function SkinCard({ skin, className }: SkinCardProps) {
         </span>
       </div>
 
-      {/* 3D Preview with obsidian-elevated background — always walking */}
-      <div className="relative aspect-[3/4] overflow-hidden bg-obsidian-elevated">
+      {/* 3D Preview with Minecraft background — always walking */}
+      <div 
+        className="relative aspect-[3/4] overflow-hidden"
+        style={{ backgroundImage: 'url(/minecraft-background.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+      >
         <div className="pointer-events-none absolute inset-0 z-10" />
         <SkinViewer3D
           skinUrl={skin.imageUrl ?? DEFAULT_SKIN_URL}

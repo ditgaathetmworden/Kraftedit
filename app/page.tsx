@@ -63,7 +63,10 @@ export default function HomePage() {
       {/* Main Content */}
       <main className="flex flex-1 flex-col">
         {/* 3D Preview Section */}
-        <section className="relative flex-1 overflow-hidden cyber-grid">
+        <section 
+          className="relative flex-1 overflow-hidden"
+          style={{ backgroundImage: 'url(/minecraft-background.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+        >
           <div className="mx-auto flex h-full max-w-md items-center justify-center px-4">
             <SkinViewer3D
               skinUrl={generatedSkin || DEFAULT_SKIN}

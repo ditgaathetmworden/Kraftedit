@@ -117,7 +117,7 @@ export function SmartToolPalette({
 }) {
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+      <span className="text-xs font-medium tracking-wide text-muted-foreground">
         Smart Brushes
       </span>
       <div className="flex gap-1">

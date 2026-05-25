@@ -289,7 +289,7 @@ export default function EditorPage() {
           </div>
           
           {/* Center: Title */}
-          <h1 className="absolute left-1/2 -translate-x-1/2 text-xs font-bold uppercase tracking-widest">
+          <h1 className="absolute left-1/2 -translate-x-1/2 text-xs font-bold tracking-wide">
             <span className="text-neon">Skin</span>
             <span className="text-foreground"> Editor</span>
           </h1>

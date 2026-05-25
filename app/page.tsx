@@ -53,7 +53,7 @@ export default function HomePage() {
       {/* Header */}
       <header className="shrink-0 border-b border-border bg-obsidian-surface/95 backdrop-blur-lg">
         <div className="flex h-12 items-center justify-center px-4">
-          <h1 className="text-xs font-bold uppercase tracking-widest">
+          <h1 className="text-xs font-bold tracking-wide">
             <span className="text-neon">AI</span>
             <span className="text-foreground"> Generator</span>
           </h1>
@@ -92,7 +92,7 @@ export default function HomePage() {
                 {/* Edit Button */}
                 <button
                   onClick={handleEditSkin}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon text-sm font-bold uppercase tracking-wider text-obsidian neon-pulse transition-all hover:bg-neon-bright"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon text-sm font-bold tracking-wide text-obsidian neon-pulse transition-all hover:bg-neon-bright"
                 >
                   Edit This Skin
                   <ChevronRight className="h-4 w-4" />

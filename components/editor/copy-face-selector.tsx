@@ -428,7 +428,7 @@ export function CopyFaceSelector({
         {copyMode === 'face' ? (
           <>
             {/* Copy From - 2D Preview + 2x2 grid */}
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground">
               Copy from
             </p>
             <div className="mb-4 flex items-center gap-3">
@@ -444,7 +444,7 @@ export function CopyFaceSelector({
                   <button
                     key={`source-${face}`}
                     onClick={() => selectSourceFace(face)}
-                    className={`rounded-lg py-2 text-xs font-semibold uppercase transition-all ${
+                    className={`rounded-lg py-2 text-xs font-semibold capitalize transition-all ${
                       sourceFace === face
                         ? 'bg-neon text-obsidian'
                         : 'bg-obsidian-card text-muted-foreground hover:text-foreground'
@@ -457,7 +457,7 @@ export function CopyFaceSelector({
             </div>
 
             {/* Copy To - Target Faces */}
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground">
               Copy to
             </p>
             <div className="mb-5 grid grid-cols-3 gap-2">
@@ -469,7 +469,7 @@ export function CopyFaceSelector({
                     key={`target-${face}`}
                     onClick={() => toggleTargetFace(face)}
                     disabled={isSource}
-                    className={`rounded-xl py-3 text-sm font-semibold uppercase transition-all ${
+                    className={`rounded-xl py-3 text-sm font-semibold capitalize transition-all ${
                       isSource
                         ? 'bg-obsidian-card/50 text-muted-foreground/30 cursor-not-allowed'
                         : isSelected

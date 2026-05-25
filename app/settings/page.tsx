@@ -78,7 +78,7 @@ export default function SettingsPage() {
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <h1 className="text-xs font-bold uppercase tracking-widest">
+          <h1 className="text-xs font-bold tracking-wide">
             <span className="text-neon">Settings</span>
           </h1>
           {hasChanges ? (
@@ -98,7 +98,7 @@ export default function SettingsPage() {
       <main className="flex-1 overflow-auto">
         {/* Profile Section */}
         <section className="border-b border-border bg-obsidian-surface p-4">
-          <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+          <h3 className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground">
             Profile
           </h3>
           
@@ -158,7 +158,7 @@ export default function SettingsPage() {
 
         {/* Preferences Section */}
         <section className="border-b border-border bg-obsidian-surface p-4">
-          <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+          <h3 className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground">
             Preferences
           </h3>
           
@@ -225,7 +225,7 @@ export default function SettingsPage() {
 
         {/* Account Actions */}
         <section className="p-4">
-          <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-destructive">
+          <h3 className="mb-3 text-xs font-semibold tracking-wide text-destructive">
             Account
           </h3>
           

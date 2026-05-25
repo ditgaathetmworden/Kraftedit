@@ -2,6 +2,7 @@
 
 import { use, useMemo, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Download, Eye, Share2, UserPlus, UserCheck } from 'lucide-react'
 import { BottomNav } from '@/components/layout/bottom-nav'
@@ -58,7 +59,7 @@ export default function UserProfilePage({ params }: { params: Promise<{ id: stri
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <h1 className="text-xs font-bold uppercase tracking-widest">
+          <h1 className="text-xs font-bold tracking-wide">
             <span className="text-neon">@{user.username}</span>
           </h1>
           <button className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-obsidian-elevated hover:text-foreground">
@@ -121,7 +122,7 @@ export default function UserProfilePage({ params }: { params: Promise<{ id: stri
           <button
             onClick={handleFollow}
             className={cn(
-              'mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg text-xs font-bold uppercase tracking-wide transition-all',
+              'mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg text-xs font-semibold tracking-wide transition-all',
               isFollowing
                 ? 'bg-obsidian-card text-foreground hover:bg-destructive hover:text-destructive-foreground'
                 : 'bg-neon text-obsidian hover:bg-neon-bright'
@@ -156,7 +157,7 @@ export default function UserProfilePage({ params }: { params: Promise<{ id: stri
 
       {/* Section Header */}
       <div className="shrink-0 border-b border-border bg-obsidian-surface px-4 py-2">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+        <h3 className="text-xs font-semibold tracking-wide text-muted-foreground">
           Published Skins ({userSkins.length})
         </h3>
       </div>

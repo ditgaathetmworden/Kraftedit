@@ -121,7 +121,7 @@ export function PromptInput({
         type="submit"
         disabled={isLoading || (!prompt.trim() && !selectedImage)}
         className={cn(
-          'flex h-14 w-full items-center justify-center gap-2 rounded-xl text-lg font-bold uppercase tracking-wider transition-all',
+          'flex h-14 w-full items-center justify-center gap-2 rounded-xl text-lg font-bold tracking-wide transition-all',
           isLoading || (!prompt.trim() && !selectedImage)
             ? 'cursor-not-allowed bg-obsidian-elevated text-muted-foreground'
             : 'bg-neon text-obsidian neon-pulse hover:bg-neon-bright'

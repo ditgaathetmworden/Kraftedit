@@ -19,7 +19,7 @@ export function LayerToggle({
       <button
         onClick={() => onLayerChange('base')}
         className={cn(
-          'flex-1 rounded-lg py-2.5 text-xs font-bold uppercase tracking-wider transition-all',
+          'flex-1 rounded-lg py-2.5 text-xs font-semibold tracking-wide transition-all',
           selectedLayer === 'base'
             ? 'pill-selected'
             : 'pill-unselected'
@@ -30,7 +30,7 @@ export function LayerToggle({
       <button
         onClick={() => onLayerChange('outer')}
         className={cn(
-          'flex-1 rounded-lg py-2.5 text-xs font-bold uppercase tracking-wider transition-all',
+          'flex-1 rounded-lg py-2.5 text-xs font-semibold tracking-wide transition-all',
           selectedLayer === 'outer'
             ? 'pill-selected'
             : 'pill-unselected'

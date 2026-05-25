@@ -59,7 +59,7 @@ export default function ProfilePage() {
       <header className="shrink-0 border-b border-border bg-obsidian-surface/95 backdrop-blur-lg">
         <div className="flex h-11 items-center justify-between px-3">
           <div className="w-8" />
-          <h1 className="text-xs font-bold uppercase tracking-widest">
+          <h1 className="text-xs font-bold tracking-wide">
             <span className="text-neon">My</span>
             <span className="text-foreground"> Profile</span>
           </h1>
@@ -120,7 +120,7 @@ export default function ProfilePage() {
                 key={value}
                 onClick={() => setFilterBy(value)}
                 className={cn(
-                  'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-bold uppercase tracking-wide transition-all',
+                  'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold tracking-wide transition-all',
                   filterBy === value
                     ? 'pill-selected'
                     : 'pill-unselected'

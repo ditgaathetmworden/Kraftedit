@@ -117,7 +117,7 @@ export default function LoginPage() {
             type="submit"
             disabled={isLoading}
             className={cn(
-              'flex h-12 w-full items-center justify-center rounded-xl bg-neon text-sm font-bold uppercase tracking-wider text-obsidian transition-all hover:bg-neon-bright disabled:opacity-50',
+              'flex h-12 w-full items-center justify-center rounded-xl bg-neon text-sm font-bold tracking-wide text-obsidian transition-all hover:bg-neon-bright disabled:opacity-50',
               isLoading && 'cursor-not-allowed'
             )}
           >

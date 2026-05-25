@@ -90,7 +90,7 @@ export default function SkinDetailPage() {
             <ChevronLeft className="h-5 w-5" />
           </button>
           
-          <h1 className="absolute left-1/2 -translate-x-1/2 text-xs font-bold uppercase tracking-widest">
+          <h1 className="absolute left-1/2 -translate-x-1/2 text-xs font-bold tracking-wide">
             <span className="text-neon">Skin</span>
             <span className="text-foreground"> Details</span>
           </h1>

@@ -107,7 +107,7 @@ export function SaveModal({ isOpen, onClose, onSave, isSaving }: SaveModalProps)
           <button
             type="submit"
             disabled={!name.trim() || isSaving}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon font-bold uppercase tracking-wider text-obsidian transition-all hover:bg-neon-bright disabled:opacity-50"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon font-bold tracking-wide text-obsidian transition-all hover:bg-neon-bright disabled:opacity-50"
           >
             {isSaving ? (
               <div className="h-5 w-5 animate-spin rounded-full border-2 border-obsidian border-t-transparent" />

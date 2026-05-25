@@ -168,12 +168,12 @@ export function getUVMap(format: SkinFormat): Record<BodyPart, Record<BodyFace, 
 
 // Body part display names
 export const BODY_PART_NAMES: Record<BodyPart, string> = {
-  head: 'HEAD',
-  body: 'BODY',
-  right_arm: 'RIGHT ARM',
-  left_arm: 'LEFT ARM',
-  right_leg: 'RIGHT LEG',
-  left_leg: 'LEFT LEG',
+  head: 'Head',
+  body: 'Body',
+  right_arm: 'Right Arm',
+  left_arm: 'Left Arm',
+  right_leg: 'Right Leg',
+  left_leg: 'Left Leg',
 }
 
 export const BODY_PARTS: BodyPart[] = ['head', 'body', 'right_arm', 'left_arm', 'right_leg', 'left_leg']

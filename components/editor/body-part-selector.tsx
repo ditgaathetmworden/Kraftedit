@@ -65,7 +65,7 @@ export function BodyPartSelector({
             key={face}
             onClick={() => onFaceChange(face)}
             className={cn(
-              'flex-1 rounded-lg py-1.5 text-[10px] font-bold uppercase tracking-wide transition-all',
+              'flex-1 rounded-lg py-1.5 text-[10px] font-semibold tracking-wide transition-all capitalize',
               selectedFace === face
                 ? 'pill-selected'
                 : 'pill-unselected'

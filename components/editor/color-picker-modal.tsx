@@ -169,7 +169,7 @@ export function ColorPickerModal({
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neon/10">
               <Palette className="h-4 w-4 text-neon" />
             </div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">
+            <h2 className="text-sm font-semibold tracking-wide text-foreground">
               Color Picker
             </h2>
           </div>
@@ -258,7 +258,7 @@ export function ColorPickerModal({
         {/* Skin Palette - Top 10 colors from skin */}
         {skinPalette.length > 0 && (
           <div className="mb-5">
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="mb-3 text-[10px] font-semibold tracking-wide text-muted-foreground">
               Skin Colors
             </p>
             <div className="grid grid-cols-10 gap-1.5">

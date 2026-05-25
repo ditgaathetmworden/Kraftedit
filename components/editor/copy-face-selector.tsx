@@ -389,8 +389,8 @@ export function CopyFaceSelector({
           Copy sides
         </h2>
 
-        {/* 3D Preview with grey background */}
-        <div className="relative mb-5 flex justify-center rounded-2xl bg-muted">
+        {/* 3D Preview with obsidian-elevated background */}
+        <div className="relative mb-5 flex justify-center rounded-2xl bg-obsidian-elevated">
           <FocusedPreview3D 
             skinUrl={previewUrl} 
             bodyPart={sourcePart}

@@ -76,8 +76,8 @@ function buildCameraPos(part: BodyPart, face: BodyFace): CameraPos {
   }
 }
 
-// Default Steve skin served from /public
-const DEFAULT_SKIN = '/default-skin.png'
+// Default Steve skin from Minecraft textures (reliable source)
+const DEFAULT_SKIN = 'https://textures.minecraft.net/texture/1a4af718455d4aab528e7a61f86fa25e6a369d1768dcb13f7df319a713eb810b'
 
 export function SkinViewer3D({
   skinUrl,
@@ -122,7 +122,7 @@ export function SkinViewer3D({
     return () => ro.disconnect()
   }, [width, height])
 
-  const initViewer = useCallback(() => {
+  const initViewer = useCallback(async () => {
     if (!canvasRef.current || dimensions.width === 0 || dimensions.height === 0) return
 
     if (viewerRef.current) {
@@ -134,7 +134,6 @@ export function SkinViewer3D({
         canvas: canvasRef.current,
         width: dimensions.width,
         height: dimensions.height,
-        skin: skinUrl || DEFAULT_SKIN,
       })
 
       viewer.fov = 50
@@ -152,6 +151,19 @@ export function SkinViewer3D({
       }
 
       viewerRef.current = viewer
+
+      // Load skin separately to properly catch errors
+      try {
+        await viewer.loadSkin(skinUrl || DEFAULT_SKIN)
+      } catch {
+        // Fallback to default skin if provided URL fails
+        try {
+          await viewer.loadSkin(DEFAULT_SKIN)
+        } catch {
+          // Silently fail if even default skin fails
+        }
+      }
+
       setIsLoaded(true)
     } catch (error) {
       console.error('Failed to initialize skin viewer:', error)
@@ -183,7 +195,9 @@ export function SkinViewer3D({
   // Update skin texture when URL changes without re-initialising
   useEffect(() => {
     if (viewerRef.current && skinUrl) {
-      viewerRef.current.loadSkin(skinUrl).catch(console.error)
+      viewerRef.current.loadSkin(skinUrl).catch(() => {
+        // Silently fail - skin will keep current texture
+      })
     }
   }, [skinUrl])
 

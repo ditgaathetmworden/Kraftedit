@@ -8,8 +8,8 @@ import { formatNumber } from '@/lib/mock-data'
 import { SkinViewer3D } from '@/components/editor/skin-viewer-3d'
 import { cn } from '@/lib/utils'
 
-// Default Steve skin served from /public
-export const DEFAULT_SKIN_URL = '/default-skin.png'
+// Default Steve skin from Minecraft textures (reliable source)
+export const DEFAULT_SKIN_URL = 'https://textures.minecraft.net/texture/1a4af718455d4aab528e7a61f86fa25e6a369d1768dcb13f7df319a713eb810b'
 
 interface SkinCardProps {
   skin: SkinData

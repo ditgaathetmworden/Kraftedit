@@ -1,8 +1,7 @@
 import type { SkinData, UserProfile, Comment } from '@/types/skin'
 
-// Sample skin URLs (using placeholder minecraft skin images)
-// In production, these would be real uploaded skins
-const SAMPLE_SKIN_BASE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABhWlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TpSIVBzuIOGSoThZERRy1CkWoEGqFVh1MLv2CJg1Jiouj4Fpw8GOx6uDirKuDqyAIfoA4OTopukiJ/0sKLWI8OO7Hu3uPu3eAUC8zzeoYBzTdNlOJuJjJropdrwhiAP0YQUhmljEnSUl4jq97+Ph6F+NZ3uf+HD1q1mKATySeZYZpE28QT2/aBud94ggryCrxOfGYSRckfuS64vEb54LLAs+MmOnUPHGEWCy0sdLGrGhqxFPEUVXTKV/IeKxy3uKslauseU/+wnBOX1nmOs0hJLCIJUgQoaCKEsqwEaVVJ8VCivbjHv5hx58kl0yuMhg5FlCFBsn1g/3B726t/OSElxSKA50vjvMxCnTtAo2a43wfO07jBAg+A1d6y1+pAzOfpNdaWvQI6NsGLq5bmrwHXO4AA0+GZEquFKTJ5fPA+xl9UxbovwW61ry5Nc9x+gCkaVbJG+DgEBgtUPaax7s7W3v790yj/w+GqnKrA7YtmwAAAAlwSFlzAAAuIwAALiMBeKU/dgAAAAd0SU1FB+gMFQkvNE5E8fUAAAAZdEVYdENvbW1lbnQAQ3JlYXRlZCB3aXRoIEdJTVBXgQ4XAAAA1ElEQVR42u3VsQ3CQBAF0TMiICNDCdiGE7ALt0FLtEFLuIO7oCUIEJFB7P8JkJDlxJG8V8xq9GfWSgAAAAAAAAAAAAAAAAAAAAD+k/RcY+1EL+9ijJgx0Vt7bUQ7kD4lOdYqD8PQHo9HeHh8EgAAAAAAAIBb2u32ybIsS+/7vpXLsi3Pstxu/rY8y6IB9bqu2+MqhPCBwHdVAHIHwuVyORwOh+cEAAAAAAAAYHE2FxcXCwsLCwAAAAAAAP4CAAAAAAAAAAAAAADwlw4LCwsAAADgNwH4VPsHthNdmwAAAABJRU5ErkJggg=='
+// Sample skin URL using a reliable Minecraft skin texture
+const SAMPLE_SKIN_BASE = 'https://textures.minecraft.net/texture/1a4af718455d4aab528e7a61f86fa25e6a369d1768dcb13f7df319a713eb810b'
 
 export const mockSkins: SkinData[] = [
   {

@@ -35,6 +35,7 @@ export function SkinCard({ skin, className }: SkinCardProps) {
 
       {/* 3D Preview with obsidian-elevated background — always walking */}
       <div className="relative aspect-[3/4] overflow-hidden bg-obsidian-elevated">
+        <div className="pointer-events-none absolute inset-0 z-10" />
         <SkinViewer3D
           skinUrl={skin.imageUrl ?? DEFAULT_SKIN_URL}
           className="h-full w-full"

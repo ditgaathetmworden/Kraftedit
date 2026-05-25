@@ -2,8 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
-import { Search, TrendingUp, Clock, Flame, Grid3X3, List, Heart, Download, MessageCircle, User } from 'lucide-react'
+import { Search, TrendingUp, Clock, Flame, Grid3X3, List, Heart, Download, MessageCircle, Send } from 'lucide-react'
 import { BottomNav } from '@/components/layout/bottom-nav'
 import { SkinCard } from '@/components/gallery/skin-card'
 import { SkinViewer3D } from '@/components/editor/skin-viewer-3d'
@@ -124,104 +123,12 @@ export default function GalleryPage() {
               ))}
             </div>
           ) : (
-            /* Feed View - Instagram style */
-            <div className="flex flex-col gap-4">
+            /* Feed View */
+            <div className="flex flex-col gap-px">
               {filteredAndSortedSkins.map((skin) => {
-                const commentCount = getCommentsBySkinId(skin.id).length
+                const comments = getCommentsBySkinId(skin.id)
                 return (
-                  <article key={skin.id} className="overflow-hidden rounded-xl bg-obsidian-card">
-                    {/* Author Header */}
-                    <div className="flex items-center gap-2.5 px-3 py-2.5">
-                      <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-obsidian-elevated">
-                        {skin.authorAvatar ? (
-                          <Image
-                            src={skin.authorAvatar}
-                            alt={skin.authorName ?? ''}
-                            width={32}
-                            height={32}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center">
-                            <User className="h-4 w-4 text-muted-foreground" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <Link 
-                          href={`/profile/${skin.authorId}`}
-                          className="block truncate text-sm font-semibold text-foreground hover:text-neon transition-colors"
-                        >
-                          {skin.authorName ?? 'Unknown'}
-                        </Link>
-                        <span className="text-[10px] text-muted-foreground">
-                          {formatTimeAgo(skin.createdAt)}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* 3D Preview */}
-                    <Link href={`/gallery/${skin.id}`} className="block">
-                      <div className="relative aspect-square overflow-hidden bg-obsidian-elevated">
-                        <SkinViewer3D
-                          skinUrl={skin.imageUrl}
-                          className="h-full w-full"
-                          animation="walk"
-                          autoRotate={false}
-                          showControls={false}
-                        />
-                      </div>
-                    </Link>
-
-                    {/* Actions & Info */}
-                    <div className="px-3 py-2.5">
-                      {/* Action buttons */}
-                      <div className="flex items-center gap-4 mb-2">
-                        <button className="flex items-center gap-1.5 text-muted-foreground hover:text-neon transition-colors">
-                          <Heart className="h-5 w-5" />
-                        </button>
-                        <button className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors">
-                          <MessageCircle className="h-5 w-5" />
-                        </button>
-                        <button className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors">
-                          <Download className="h-5 w-5" />
-                        </button>
-                      </div>
-
-                      {/* Stats */}
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
-                        <span className="font-semibold text-foreground">{formatNumber(skin.likes)} likes</span>
-                        <span>{formatNumber(skin.downloads)} downloads</span>
-                        <span>{commentCount} comments</span>
-                      </div>
-
-                      {/* Title & Description */}
-                      <Link href={`/gallery/${skin.id}`}>
-                        <h3 className="text-sm font-bold text-foreground hover:text-neon transition-colors">
-                          {skin.name}
-                        </h3>
-                      </Link>
-                      {skin.description && (
-                        <p className="mt-1 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                          {skin.description}
-                        </p>
-                      )}
-
-                      {/* Tags */}
-                      {skin.tags && skin.tags.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {skin.tags.slice(0, 4).map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-md bg-obsidian-elevated px-2 py-0.5 text-[10px] text-muted-foreground"
-                            >
-                              #{tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </article>
+                  <FeedCard key={skin.id} skin={skin} comments={comments} />
                 )
               })}
             </div>
@@ -239,5 +146,118 @@ export default function GalleryPage() {
       {/* Bottom Navigation */}
       <BottomNav />
     </div>
+  )
+}
+
+// ─── Feed Card ────────────────────────────────────────────────────────────────
+
+import type { SkinData, Comment } from '@/types/skin'
+
+function FeedCard({ skin, comments }: { skin: SkinData; comments: Comment[] }) {
+  const [liked, setLiked] = useState(false)
+  const [commentInput, setCommentInput] = useState('')
+  const [localComments, setLocalComments] = useState(comments)
+
+  function handleLike() { setLiked((v) => !v) }
+
+  function handleComment(e: React.FormEvent) {
+    e.preventDefault()
+    const text = commentInput.trim()
+    if (!text) return
+    setLocalComments((prev) => [
+      ...prev,
+      {
+        id: `local-${Date.now()}`,
+        skinId: skin.id,
+        authorId: 'me',
+        authorName: 'You',
+        content: text,
+        likes: 0,
+        createdAt: new Date(),
+      },
+    ])
+    setCommentInput('')
+  }
+
+  return (
+    <article className="overflow-hidden rounded-xl bg-obsidian-card mb-3">
+      {/* 3D Preview — no controls so scroll works */}
+      <Link href={`/gallery/${skin.id}`} className="block">
+        <div className="relative aspect-square overflow-hidden bg-obsidian-elevated">
+          <div className="pointer-events-none absolute inset-0 z-10" />
+          <SkinViewer3D
+            skinUrl={skin.imageUrl}
+            className="h-full w-full"
+            animation="walk"
+            autoRotate={false}
+            showControls={false}
+          />
+        </div>
+      </Link>
+
+      {/* Action bar */}
+      <div className="flex items-center gap-4 px-3 pt-3">
+        <button
+          onClick={handleLike}
+          className={cn('transition-colors', liked ? 'text-red-500' : 'text-muted-foreground hover:text-foreground')}
+        >
+          <Heart className={cn('h-5 w-5', liked && 'fill-current')} />
+        </button>
+        <button className="text-muted-foreground hover:text-foreground transition-colors">
+          <MessageCircle className="h-5 w-5" />
+        </button>
+        <button className="text-muted-foreground hover:text-foreground transition-colors">
+          <Download className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* Info */}
+      <div className="px-3 pt-2 pb-1">
+        <p className="text-xs font-semibold text-foreground">
+          {formatNumber(skin.likes + (liked ? 1 : 0))} likes
+        </p>
+        <Link href={`/gallery/${skin.id}`} className="block mt-1">
+          <span className="text-xs font-semibold text-foreground">{skin.name}</span>
+          {skin.description && (
+            <span className="ml-1.5 text-xs text-muted-foreground line-clamp-2">{skin.description}</span>
+          )}
+        </Link>
+        <p className="mt-0.5 text-[10px] text-muted-foreground/60">{formatTimeAgo(skin.createdAt)}</p>
+      </div>
+
+      {/* Comments */}
+      {localComments.length > 0 && (
+        <div className="px-3 pb-1 space-y-1.5">
+          <div className="h-px bg-border" />
+          {localComments.slice(0, 3).map((c) => (
+            <div key={c.id} className="flex gap-2">
+              <span className="shrink-0 text-xs font-semibold text-foreground">{c.authorName}</span>
+              <span className="text-xs text-muted-foreground leading-relaxed">{c.content}</span>
+            </div>
+          ))}
+          {localComments.length > 3 && (
+            <Link href={`/gallery/${skin.id}`} className="block text-[10px] text-muted-foreground/60 hover:text-muted-foreground transition-colors">
+              View all {localComments.length} comments
+            </Link>
+          )}
+        </div>
+      )}
+
+      {/* Comment input */}
+      <form onSubmit={handleComment} className="flex items-center gap-2 border-t border-border px-3 py-2">
+        <input
+          type="text"
+          value={commentInput}
+          onChange={(e) => setCommentInput(e.target.value)}
+          placeholder="Add a comment..."
+          className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+        />
+        {commentInput.trim() && (
+          <button type="submit" className="shrink-0 text-neon">
+            <Send className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </form>
+    </article>
   )
 }
